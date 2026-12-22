@@ -4,6 +4,13 @@
 **Audience**: Beginners to Intermediate Salesforce learners
 **Last Updated**: November 2025
 
+> **🖥️ Interactive version:** open [`docs/order-workflow-explorer.html`](docs/order-workflow-explorer.html) in a browser for a live simulator, bulkification lab, and quiz.
+>
+> **Corrections to the diagrams below:**
+> - **Order of execution:** Salesforce runs **before triggers first, then custom validation rules**, then the save, then after triggers. The flowchart below shows validation first for simplicity; the interactive explorer shows the real order.
+> - **Email limit:** the governor limit is **10 `Messaging.sendEmail()` calls per transaction**, not 10 emails. One call can send a list of messages.
+> - **Time formulas:** `HOUR()` needs a Time value, so use `HOUR(TIMEVALUE(NOW()))`. The result is in GMT.
+
 ---
 
 ## 📊 Complete Workflow Diagram

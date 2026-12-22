@@ -1,0 +1,2012 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Order Workflow Explorer · TechSolutionApp</title>
+<meta name="description" content="Interactive guide to the Advanced Order Processing Workflow: validation rules, Apex triggers, stock management and the LWC dashboard.">
+<style>
+/* ───────────────────────── Tokens ───────────────────────── */
+:root {
+  color-scheme: dark;
+  --bg: #0a0c11;
+  --bg-glow-1: rgba(99, 102, 241, .18);
+  --bg-glow-2: rgba(34, 211, 238, .10);
+  --surface: #11141b;
+  --surface-2: #161a23;
+  --surface-3: #1d222d;
+  --border: rgba(255, 255, 255, .08);
+  --border-strong: rgba(255, 255, 255, .14);
+  --text: #eef0f5;
+  --text-2: #b4bccb;
+  --muted: #8a93a4;
+  --accent: #818cf8;
+  --accent-strong: #6366f1;
+  --accent-ink: #ffffff;
+  --accent-soft: rgba(129, 140, 248, .14);
+  --code-bg: #0d1016;
+
+  /* Pillar identity (always paired with a text label) */
+  --p-valid: #a78bfa;
+  --p-trigger: #60a5fa;
+  --p-stock: #2dd4bf;
+  --p-lwc: #f472b6;
+  --p-db: #94a3b8;
+
+  /* Status (reserved; always icon + label) */
+  --good: #0ca30c;
+  --warning: #fab219;
+  --critical: #d03b3b;
+  --good-text: #3ccf3c;
+  --warning-text: #fab219;
+  --critical-text: #f06a6a;
+
+  --radius: 16px;
+  --radius-sm: 10px;
+  --shadow: 0 1px 0 rgba(255,255,255,.04) inset, 0 20px 40px -24px rgba(0,0,0,.6);
+  --font: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+
+  --t-kw: #c4b5fd; --t-str: #86efac; --t-num: #fdba74; --t-com: #6b7385;
+  --t-type: #7dd3fc; --t-field: #f9a8d4; --t-dec: #fcd34d; --t-tag: #93c5fd;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f6f7fb;
+  --bg-glow-1: rgba(99, 102, 241, .12);
+  --bg-glow-2: rgba(14, 165, 233, .08);
+  --surface: #ffffff;
+  --surface-2: #f7f8fc;
+  --surface-3: #eef0f6;
+  --border: rgba(15, 23, 42, .08);
+  --border-strong: rgba(15, 23, 42, .16);
+  --text: #0f172a;
+  --text-2: #334155;
+  --muted: #5b6474;
+  --accent: #4f46e5;
+  --accent-strong: #4338ca;
+  --accent-soft: rgba(79, 70, 229, .10);
+  --code-bg: #0f1320;
+  --p-valid: #7c3aed;
+  --p-trigger: #2563eb;
+  --p-stock: #0d9488;
+  --p-lwc: #db2777;
+  --p-db: #64748b;
+  --good-text: #006300;
+  --warning-text: #8a5a00;
+  --critical-text: #b42323;
+  --shadow: 0 1px 2px rgba(15,23,42,.04), 0 16px 32px -24px rgba(15,23,42,.25);
+}
+
+/* ───────────────────────── Base ───────────────────────── */
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; scroll-padding-top: 84px; }
+body {
+  margin: 0; font-family: var(--font); color: var(--text); background: var(--bg);
+  line-height: 1.6; -webkit-font-smoothing: antialiased; font-size: 16px;
+  background-image:
+    radial-gradient(900px 500px at 10% -10%, var(--bg-glow-1), transparent 60%),
+    radial-gradient(800px 500px at 100% 0%, var(--bg-glow-2), transparent 60%);
+  background-attachment: fixed;
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+code, pre, kbd { font-family: var(--mono); }
+:not(pre) > code {
+  font-size: .86em; padding: .12em .4em; border-radius: 6px;
+  background: var(--surface-3); border: 1px solid var(--border); color: var(--text);
+  overflow-wrap: anywhere;
+}
+h1, h2, h3, h4 { line-height: 1.2; margin: 0; letter-spacing: -.02em; }
+p { margin: 0 0 .9em; color: var(--text-2); }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 0 24px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ───────────────────────── Nav ───────────────────────── */
+.nav {
+  position: sticky; top: 0; z-index: 50;
+  background: color-mix(in srgb, var(--bg) 72%, transparent);
+  backdrop-filter: saturate(160%) blur(14px); -webkit-backdrop-filter: saturate(160%) blur(14px);
+  border-bottom: 1px solid var(--border);
+}
+.nav-inner { display: flex; align-items: center; gap: 20px; height: 64px; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; color: var(--text); white-space: nowrap; }
+.brand:hover { text-decoration: none; }
+.brand-mark {
+  width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center;
+  background: linear-gradient(135deg, var(--accent-strong), #06b6d4); color: #fff; font-size: 15px;
+  box-shadow: 0 6px 18px -6px rgba(99,102,241,.7);
+}
+.nav-links { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; flex: 1; }
+.nav-links::-webkit-scrollbar { display: none; }
+.nav-links a {
+  padding: 7px 12px; border-radius: 999px; color: var(--muted); font-size: 14px; white-space: nowrap;
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.nav-links a:hover { color: var(--text); background: var(--surface-3); text-decoration: none; }
+.nav-links a.active { color: var(--text); background: var(--accent-soft); }
+.nav-links a .seen { width: 6px; height: 6px; border-radius: 50%; background: transparent; border: 1px solid var(--border-strong); }
+.nav-links a.visited .seen { background: var(--accent); border-color: var(--accent); }
+.nav-right { display: flex; align-items: center; gap: 10px; }
+.progress-pill { font-size: 13px; color: var(--muted); white-space: nowrap; display: flex; align-items: center; gap: 8px; }
+.progress-track { width: 64px; height: 6px; border-radius: 99px; background: var(--surface-3); overflow: hidden; }
+.progress-fill { height: 100%; width: 0; background: linear-gradient(90deg, var(--accent-strong), #06b6d4); transition: width .5s ease; }
+.icon-btn {
+  width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--border);
+  background: var(--surface); display: grid; place-items: center; cursor: pointer;
+}
+.icon-btn:hover { border-color: var(--border-strong); }
+
+/* ───────────────────────── Sections ───────────────────────── */
+section { padding: 88px 0 24px; }
+.eyebrow {
+  display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600;
+  letter-spacing: .12em; text-transform: uppercase; color: var(--accent); margin-bottom: 12px;
+}
+.eyebrow::before { content: ""; width: 18px; height: 2px; border-radius: 2px; background: currentColor; }
+.section-title { font-size: clamp(28px, 3.4vw, 40px); font-weight: 750; margin-bottom: 12px; }
+.section-lede { font-size: 18px; max-width: 760px; color: var(--text-2); margin-bottom: 36px; }
+.card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.chip {
+  display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 600;
+  padding: 3px 9px; border-radius: 999px; border: 1px solid var(--border-strong);
+  color: var(--text-2); background: var(--surface-2); white-space: nowrap; letter-spacing: .01em;
+}
+.chip::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--chip-c, var(--muted)); }
+.chip.valid { --chip-c: var(--p-valid); }
+.chip.trigger { --chip-c: var(--p-trigger); }
+.chip.stock { --chip-c: var(--p-stock); }
+.chip.lwc { --chip-c: var(--p-lwc); }
+.chip.db { --chip-c: var(--p-db); }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 10px 18px; border-radius: 12px; border: 1px solid var(--border-strong);
+  background: var(--surface-2); color: var(--text); font-weight: 600; font-size: 15px; cursor: pointer;
+  transition: transform .12s ease, background .2s ease, border-color .2s ease, box-shadow .2s;
+}
+.btn:hover { border-color: var(--accent); }
+.btn:active { transform: translateY(1px); }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn.primary {
+  background: linear-gradient(135deg, var(--accent-strong), #4f46e5 40%, #0891b2);
+  border-color: transparent; color: #fff; box-shadow: 0 10px 24px -12px rgba(99,102,241,.8);
+}
+.btn.primary:hover { box-shadow: 0 12px 30px -10px rgba(99,102,241,.95); }
+.btn.ghost { background: transparent; }
+.btn.sm { padding: 7px 12px; font-size: 13.5px; border-radius: 10px; }
+
+/* ───────────────────────── Hero ───────────────────────── */
+.hero { padding: 72px 0 32px; }
+.hero-grid { display: grid; grid-template-columns: 1.15fr .85fr; gap: 48px; align-items: center; }
+.hero h1 { font-size: clamp(38px, 5.4vw, 64px); font-weight: 800; letter-spacing: -.035em; margin-bottom: 18px; }
+.gradient-text {
+  background: linear-gradient(100deg, var(--text) 10%, var(--accent) 50%, #22d3ee 90%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.hero p.lede { font-size: 19px; max-width: 600px; }
+.hero-cta { display: flex; gap: 12px; flex-wrap: wrap; margin: 26px 0 22px; }
+.hero-meta { display: flex; gap: 18px; flex-wrap: wrap; color: var(--muted); font-size: 14px; }
+.hero-meta span { display: inline-flex; gap: 6px; align-items: center; }
+.pillar-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.pillar {
+  position: relative; padding: 20px; border-radius: var(--radius); cursor: pointer; text-align: left;
+  background: var(--surface); border: 1px solid var(--border); overflow: hidden;
+  transition: transform .2s ease, border-color .2s ease;
+}
+.pillar::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: radial-gradient(260px 120px at 0% 0%, color-mix(in srgb, var(--pc) 22%, transparent), transparent 70%);
+}
+.pillar:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--pc) 55%, transparent); }
+.pillar .num { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+.pillar .ico { font-size: 26px; margin: 8px 0 6px; display: block; }
+.pillar h3 { font-size: 17px; margin-bottom: 6px; }
+.pillar p { font-size: 14px; margin: 0; }
+.pillar.valid { --pc: var(--p-valid); } .pillar.trigger { --pc: var(--p-trigger); }
+.pillar.stock { --pc: var(--p-stock); } .pillar.lwc { --pc: var(--p-lwc); }
+.pillar .bar { position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--pc); }
+
+/* ───────────────────────── Analogy ───────────────────────── */
+.analogy { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; position: relative; }
+.an-step { padding: 18px 16px; position: relative; }
+.an-step .emoji { font-size: 28px; }
+.an-step h4 { font-size: 15px; margin: 8px 0 4px; }
+.an-step .maps { font-size: 12.5px; color: var(--muted); margin-bottom: 8px; }
+.an-step p { font-size: 13.5px; margin: 0; }
+.an-step .arrow { position: absolute; right: -11px; top: 32px; color: var(--muted); z-index: 2; font-size: 14px; }
+
+/* ───────────────────────── Simulator ───────────────────────── */
+.sim { display: grid; grid-template-columns: 300px minmax(0, 1fr) 340px; gap: 18px; align-items: start; }
+.panel { padding: 20px; }
+.panel h3 { font-size: 15px; display: flex; align-items: center; gap: 8px; margin-bottom: 14px; }
+.panel h3 .sub { font-weight: 500; color: var(--muted); font-size: 12.5px; margin-left: auto; }
+.field { margin-bottom: 14px; }
+.field label { display: block; font-size: 12.5px; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
+.input, .select {
+  width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border-strong);
+  background: var(--surface-2); color: var(--text); font: inherit; font-size: 14.5px;
+}
+.input:focus, .select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.qty-row { display: flex; gap: 8px; }
+.qty-row .input { text-align: center; font-variant-numeric: tabular-nums; }
+.qty-row .btn { padding: 0 14px; }
+.range { width: 100%; accent-color: var(--accent); }
+.hour-readout { display: flex; justify-content: space-between; font-size: 13px; color: var(--text-2); margin-top: 2px; }
+.hour-readout .warn { color: var(--warning-text); font-weight: 600; }
+.toggle { display: flex; gap: 10px; align-items: flex-start; font-size: 13.5px; color: var(--text-2); cursor: pointer; margin-bottom: 10px; }
+.toggle input { margin-top: 3px; accent-color: var(--accent); width: 16px; height: 16px; flex: none; }
+.price-line { display: flex; justify-content: space-between; font-size: 13.5px; color: var(--muted); padding: 10px 0; border-top: 1px dashed var(--border-strong); margin-top: 4px; }
+.price-line b { color: var(--text); font-variant-numeric: tabular-nums; }
+.sim-actions { display: grid; gap: 8px; margin-top: 6px; }
+.speed { display: flex; gap: 4px; padding: 4px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; }
+.speed button {
+  flex: 1; border: 0; background: transparent; padding: 6px 0; border-radius: 7px; cursor: pointer;
+  font-size: 12.5px; color: var(--muted); font-weight: 600;
+}
+.speed button[aria-pressed="true"] { background: var(--surface); color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,.2); }
+.presets { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+.preset {
+  border: 1px solid var(--border-strong); background: var(--surface-2); border-radius: 999px;
+  padding: 6px 12px; font-size: 13px; cursor: pointer; color: var(--text-2);
+}
+.preset:hover { border-color: var(--accent); color: var(--text); }
+
+.narrator {
+  padding: 18px 20px; margin-bottom: 14px; position: relative; overflow: hidden;
+  border-color: color-mix(in srgb, var(--nc, var(--accent)) 45%, var(--border));
+}
+.narrator::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(110deg, color-mix(in srgb, var(--nc, var(--accent)) 14%, transparent), transparent 55%);
+}
+.narrator .n-top { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; position: relative; }
+.narrator .n-step { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+.narrator h4 { font-size: 18px; position: relative; margin-bottom: 4px; }
+.narrator p { position: relative; margin: 0; font-size: 14.5px; }
+.narrator .n-code { position: relative; margin-top: 10px; font-family: var(--mono); font-size: 12.5px; color: var(--text-2); background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; overflow-x: auto; white-space: nowrap; }
+.narrator .n-actions { position: relative; display: flex; gap: 8px; margin-top: 12px; }
+
+.pipeline { list-style: none; margin: 0; padding: 0; position: relative; }
+.pipeline::before {
+  content: ""; position: absolute; left: 19px; top: 18px; bottom: 18px; width: 2px; background: var(--border-strong);
+}
+.pipeline .rail-fill {
+  position: absolute; left: 19px; top: 18px; width: 2px; height: 0; z-index: 1;
+  background: linear-gradient(var(--accent), #22d3ee); transition: height .45s ease;
+}
+.stage { position: relative; display: grid; grid-template-columns: 40px 1fr; gap: 12px; padding: 4px 0; }
+.stage-dot {
+  position: relative; z-index: 2; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center;
+  font-family: var(--mono); font-size: 13px; font-weight: 700; color: var(--muted);
+  background: var(--surface); border: 1px solid var(--border-strong); transition: all .3s ease;
+}
+.stage-body {
+  padding: 11px 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface);
+  transition: border-color .3s, background .3s, opacity .3s;
+}
+.stage-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.stage-title { font-weight: 650; font-size: 14.5px; }
+.stage-status { margin-left: auto; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; gap: 5px; color: var(--muted); }
+.stage-sub { font-size: 13px; color: var(--muted); margin-top: 2px; }
+.stage-detail { font-size: 13px; color: var(--text-2); margin-top: 0; max-height: 0; overflow: hidden; transition: max-height .4s ease, margin .3s; }
+.stage-detail.open { max-height: 320px; margin-top: 8px; }
+.stage-detail ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
+.stage-detail li { display: flex; gap: 8px; align-items: baseline; }
+.stage-detail code { font-size: 12px; }
+.stage[data-state="active"] .stage-dot { color: #fff; background: var(--accent-strong); border-color: transparent; box-shadow: 0 0 0 6px var(--accent-soft); animation: pulse 1.4s ease-in-out infinite; }
+.stage[data-state="active"] .stage-body { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 6%, var(--surface)); }
+.stage[data-state="pass"] .stage-dot { color: #fff; background: var(--good); border-color: transparent; }
+.stage[data-state="pass"] .stage-status { color: var(--good-text); }
+.stage[data-state="fail"] .stage-dot { color: #fff; background: var(--critical); border-color: transparent; }
+.stage[data-state="fail"] .stage-body { border-color: color-mix(in srgb, var(--critical) 60%, transparent); background: color-mix(in srgb, var(--critical) 7%, var(--surface)); }
+.stage[data-state="fail"] .stage-status { color: var(--critical-text); }
+.stage[data-state="skip"] .stage-body, .stage[data-state="skip"] .stage-dot { opacity: .45; }
+.stage[data-state="bypass"] .stage-dot { color: var(--warning-text); border-style: dashed; }
+.stage[data-state="bypass"] .stage-status { color: var(--warning-text); }
+@keyframes pulse { 0%,100% { box-shadow: 0 0 0 4px var(--accent-soft); } 50% { box-shadow: 0 0 0 9px transparent; } }
+
+.result {
+  margin-top: 14px; padding: 14px 16px; border-radius: 12px; display: none; gap: 12px; align-items: flex-start;
+  border: 1px solid var(--border-strong); background: var(--surface);
+}
+.result.show { display: flex; animation: rise .35s ease; }
+.result.ok { border-color: color-mix(in srgb, var(--good) 55%, transparent); background: color-mix(in srgb, var(--good) 9%, var(--surface)); }
+.result.err { border-color: color-mix(in srgb, var(--critical) 55%, transparent); background: color-mix(in srgb, var(--critical) 9%, var(--surface)); }
+.result .r-ico { font-size: 20px; line-height: 1.2; }
+.result b { display: block; margin-bottom: 2px; }
+.result p { margin: 0; font-size: 14px; }
+@keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* Dashboard */
+.dash { display: grid; gap: 14px; }
+.kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.kpi { padding: 12px 14px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border); }
+.kpi .k-label { font-size: 12px; color: var(--muted); font-weight: 600; }
+.kpi .k-val { font-size: 22px; font-weight: 750; font-variant-numeric: tabular-nums; letter-spacing: -.02em; transition: color .4s; }
+.kpi.flash .k-val { color: var(--accent); }
+.inv { display: grid; gap: 12px; }
+.inv-row { display: grid; grid-template-columns: 24px 1fr auto; gap: 4px 10px; align-items: center; }
+.inv-row .i-ico { font-size: 18px; grid-row: span 2; }
+.inv-row .meter { grid-column: 2 / 4; }
+.inv-row .i-name { font-size: 13.5px; font-weight: 600; }
+.inv-row .i-qty { font-size: 13px; color: var(--text-2); font-variant-numeric: tabular-nums; text-align: right; }
+.meter { height: 8px; border-radius: 99px; background: var(--surface-3); overflow: hidden; position: relative; }
+.meter .m-fill { height: 100%; border-radius: 99px; transition: width .7s cubic-bezier(.2,.8,.2,1), background .4s; }
+.meter .m-min { position: absolute; top: -2px; bottom: -2px; width: 2px; background: var(--text); opacity: .45; border-radius: 2px; }
+.status-pill { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 650; padding: 2px 8px; border-radius: 99px; border: 1px solid currentColor; }
+.status-pill.good { color: var(--good-text); }
+.status-pill.warning { color: var(--warning-text); }
+.status-pill.critical { color: var(--critical-text); }
+.legend-note { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+.legend-note .tick { width: 2px; height: 10px; background: var(--text); opacity: .45; border-radius: 2px; }
+.feed { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.feed li { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; padding: 10px 12px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--border); font-size: 13px; animation: rise .4s ease; }
+.feed .f-no { font-family: var(--mono); font-size: 12px; color: var(--text); }
+.feed .f-amt { font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; }
+.feed .f-meta { color: var(--muted); font-size: 12.5px; }
+.empty { font-size: 13px; color: var(--muted); padding: 10px 0; }
+.alerts { display: grid; gap: 8px; }
+.alert { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 10px; font-size: 13px; border: 1px solid color-mix(in srgb, var(--warning) 55%, transparent); background: color-mix(in srgb, var(--warning) 10%, var(--surface)); animation: rise .4s ease; }
+.alert.crit { border-color: color-mix(in srgb, var(--critical) 55%, transparent); background: color-mix(in srgb, var(--critical) 10%, var(--surface)); }
+.console {
+  font-family: var(--mono); font-size: 12px; line-height: 1.55; background: var(--code-bg); color: #c9d1e0;
+  border-radius: 12px; padding: 12px; height: 230px; overflow-y: auto; border: 1px solid var(--border);
+}
+.console .ln { display: flex; gap: 8px; white-space: pre-wrap; word-break: break-word; }
+.console .ts { color: #5d6678; flex: none; }
+.console .lv-ok { color: #6ee7a8; } .console .lv-warn { color: #fcd34d; } .console .lv-err { color: #fca5a5; } .console .lv-info { color: #93c5fd; } .console .lv-dim { color: #8a93a4; }
+
+/* ───────────────────────── Deep dive ───────────────────────── */
+.tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 18px; }
+.tab {
+  border: 1px solid var(--border-strong); background: var(--surface); border-radius: 12px; padding: 10px 16px;
+  cursor: pointer; font-weight: 600; font-size: 14.5px; color: var(--text-2); display: inline-flex; align-items: center; gap: 8px;
+}
+.tab .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--tc); }
+.tab[aria-selected="true"] { color: var(--text); border-color: var(--tc); background: color-mix(in srgb, var(--tc) 12%, var(--surface)); }
+.tabpanel { display: none; }
+.tabpanel.active { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 18px; animation: rise .35s ease; }
+.dd-text { padding: 26px; }
+.dd-text h3 { font-size: 22px; margin-bottom: 10px; }
+.dd-text h4 { font-size: 13px; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); margin: 22px 0 10px; }
+.dd-text ul { margin: 0; padding-left: 0; list-style: none; display: grid; gap: 9px; }
+.dd-text li { display: grid; grid-template-columns: 22px 1fr; color: var(--text-2); font-size: 14.5px; }
+.dd-text li::before { content: "→"; color: var(--tc, var(--accent)); font-weight: 700; }
+.callout { margin-top: 18px; padding: 14px 16px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border); font-size: 14px; color: var(--text-2); }
+.callout b { color: var(--text); }
+.callout.warn { border-color: color-mix(in srgb, var(--warning) 50%, transparent); }
+.files { display: flex; flex-wrap: wrap; gap: 6px; }
+.files code { font-size: 12px; }
+.code-card { overflow: hidden; display: flex; flex-direction: column; background: var(--code-bg); border-color: rgba(255,255,255,.08); }
+.code-tabs { display: flex; align-items: center; gap: 4px; padding: 10px 10px 0; border-bottom: 1px solid rgba(255,255,255,.06); overflow-x: auto; }
+.code-tab { border: 0; background: transparent; color: #8a93a4; padding: 8px 12px; border-radius: 8px 8px 0 0; cursor: pointer; font-family: var(--mono); font-size: 12.5px; white-space: nowrap; }
+.code-tab[aria-selected="true"] { color: #eef0f5; background: rgba(255,255,255,.06); }
+.copy { margin-left: auto; border: 1px solid rgba(255,255,255,.12); background: transparent; color: #b4bccb; border-radius: 8px; padding: 5px 10px; cursor: pointer; font-size: 12px; flex: none; }
+.copy:hover { color: #fff; border-color: rgba(255,255,255,.3); }
+pre.code { margin: 0; padding: 18px 20px; overflow: auto; font-size: 13px; line-height: 1.65; color: #d7dce6; max-height: 560px; tab-size: 4; }
+.t-kw { color: var(--t-kw); } .t-str { color: var(--t-str); } .t-num { color: var(--t-num); }
+.t-com { color: var(--t-com); font-style: italic; } .t-type { color: var(--t-type); } .t-field { color: var(--t-field); }
+.t-dec { color: var(--t-dec); } .t-tag { color: var(--t-tag); }
+
+/* ───────────────────────── Order of execution ───────────────────────── */
+.oe { display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px; margin-bottom: 16px; }
+.oe-step {
+  border: 1px solid var(--border-strong); background: var(--surface); border-radius: 12px; padding: 12px 10px;
+  cursor: pointer; text-align: left; position: relative; min-height: 98px; transition: border-color .2s, transform .2s;
+}
+.oe-step:hover { transform: translateY(-2px); }
+.oe-step .n { font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+.oe-step .t { display: block; font-weight: 650; font-size: 13.5px; margin-top: 4px; line-height: 1.3; }
+.oe-step .lane { position: absolute; left: 10px; right: 10px; bottom: 8px; height: 3px; border-radius: 3px; background: var(--lc, var(--p-db)); opacity: .9; }
+.oe-step[aria-pressed="true"] { border-color: var(--lc, var(--accent)); background: color-mix(in srgb, var(--lc, var(--accent)) 10%, var(--surface)); }
+.oe-detail { padding: 22px 24px; display: grid; grid-template-columns: 1fr auto; gap: 16px; align-items: start; }
+.oe-detail h3 { font-size: 20px; margin-bottom: 8px; }
+.oe-detail p { margin: 0 0 8px; }
+.oe-legend { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.txn-band { display: flex; align-items: center; gap: 10px; font-size: 12.5px; color: var(--muted); margin: -4px 0 14px; }
+.txn-band .line { flex: 1; height: 2px; background: repeating-linear-gradient(90deg, var(--border-strong) 0 6px, transparent 6px 12px); }
+
+/* ───────────────────────── Bulk lab ───────────────────────── */
+.bulk-top { padding: 22px 24px; display: flex; gap: 24px; align-items: center; flex-wrap: wrap; margin-bottom: 16px; }
+.bulk-top .big { font-size: 44px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -.03em; line-height: 1; }
+.bulk-top .slider-wrap { flex: 1; min-width: 240px; }
+.bulk-top .marks { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
+.bulk-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.bulk-col { min-width: 0; padding: 22px; display: flex; flex-direction: column; gap: 14px; }
+.bulk-col h3 { font-size: 17px; display: flex; gap: 8px; align-items: center; }
+.bulk-col .tag { font-size: 12px; color: var(--muted); }
+.lim { display: grid; gap: 6px; }
+.lim-head { display: flex; justify-content: space-between; font-size: 13px; }
+.lim-head b { font-variant-numeric: tabular-nums; }
+.lim .meter { height: 10px; }
+.lim .meter .m-fill { transition: width .35s ease, background .3s; }
+.verdict { margin-top: auto; padding: 12px 14px; border-radius: 10px; font-size: 13.5px; display: flex; gap: 8px; align-items: flex-start; border: 1px solid var(--border); background: var(--surface-2); }
+.verdict.good { border-color: color-mix(in srgb, var(--good) 50%, transparent); }
+.verdict.warning { border-color: color-mix(in srgb, var(--warning) 60%, transparent); }
+.verdict.critical { border-color: color-mix(in srgb, var(--critical) 60%, transparent); background: color-mix(in srgb, var(--critical) 9%, var(--surface)); }
+.verdict code { font-size: 11.5px; }
+.dots { display: flex; flex-wrap: wrap; gap: 3px; min-height: 34px; align-content: flex-start; }
+.dots i { width: 7px; height: 7px; border-radius: 2px; background: var(--p-trigger); opacity: .85; }
+.dots i.over { background: var(--critical); }
+.mini-code { font-family: var(--mono); font-size: 12px; background: var(--code-bg); color: #c9d1e0; border-radius: 10px; padding: 12px; white-space: pre; overflow-x: auto; line-height: 1.6; }
+
+/* ───────────────────────── Contexts ───────────────────────── */
+.ctx-wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+.ctx-table { padding: 18px; }
+.ctx-grid { display: grid; grid-template-columns: 90px repeat(4, 1fr); gap: 6px; }
+.ctx-grid .h { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; padding: 6px 4px; }
+.ctx-cell {
+  min-height: 74px; border-radius: 10px; border: 1px solid var(--border-strong); background: var(--surface-2);
+  cursor: pointer; padding: 8px; text-align: left; font-size: 12.5px; color: var(--text-2); display: flex; flex-direction: column; gap: 4px;
+}
+.ctx-cell:hover { border-color: var(--accent); }
+.ctx-cell[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--text); }
+.ctx-cell.na { opacity: .4; cursor: not-allowed; border-style: dashed; }
+.ctx-cell .used { font-size: 11px; font-weight: 700; color: var(--p-trigger); }
+.ctx-detail { padding: 24px; }
+.ctx-detail h3 { font-size: 20px; margin-bottom: 8px; }
+.facts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 14px 0; }
+.fact { padding: 10px 12px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--border); font-size: 13px; }
+.fact .fl { color: var(--muted); font-size: 12px; }
+.fact .fv { font-weight: 650; }
+.yes { color: var(--good-text); } .no { color: var(--critical-text); } .ro { color: var(--warning-text); }
+
+/* ───────────────────────── Quiz ───────────────────────── */
+.quiz { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 18px; align-items: start; }
+.q-card { padding: 28px; }
+.q-progress { display: flex; gap: 4px; margin-bottom: 20px; }
+.q-progress i { flex: 1; height: 4px; border-radius: 4px; background: var(--surface-3); }
+.q-progress i.done { background: var(--accent); }
+.q-progress i.right { background: var(--good); }
+.q-progress i.wrong { background: var(--critical); }
+.q-num { font-family: var(--mono); font-size: 12.5px; color: var(--muted); }
+.q-text { font-size: 20px; font-weight: 650; margin: 6px 0 18px; line-height: 1.35; }
+.q-opts { display: grid; gap: 10px; }
+.q-opt {
+  text-align: left; padding: 14px 16px; border-radius: 12px; border: 1px solid var(--border-strong); background: var(--surface-2);
+  cursor: pointer; font-size: 15px; display: flex; gap: 12px; align-items: flex-start; transition: border-color .2s, background .2s;
+}
+.q-opt:hover:not(:disabled) { border-color: var(--accent); }
+.q-opt .k { font-family: var(--mono); font-size: 12px; width: 24px; height: 24px; border-radius: 7px; display: grid; place-items: center; background: var(--surface-3); flex: none; color: var(--muted); }
+.q-opt.right { border-color: var(--good); background: color-mix(in srgb, var(--good) 10%, var(--surface)); }
+.q-opt.wrong { border-color: var(--critical); background: color-mix(in srgb, var(--critical) 10%, var(--surface)); }
+.q-opt:disabled { cursor: default; }
+.q-explain { margin-top: 16px; padding: 14px 16px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border); font-size: 14.5px; color: var(--text-2); display: none; }
+.q-explain.show { display: block; animation: rise .3s ease; }
+.q-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 18px; gap: 10px; }
+.score-card { padding: 22px; text-align: center; }
+.score-ring { width: 140px; height: 140px; margin: 6px auto 12px; position: relative; }
+.score-ring svg { transform: rotate(-90deg); }
+.score-ring .val { position: absolute; inset: 0; display: grid; place-items: center; font-size: 30px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.score-card p { font-size: 14px; }
+
+/* ───────────────────────── Footer ───────────────────────── */
+footer { padding: 64px 0 48px; color: var(--muted); font-size: 14px; }
+.foot-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 24px; padding: 28px; }
+.foot-grid h4 { font-size: 15px; color: var(--text); margin-bottom: 10px; }
+.foot-grid ol { margin: 0; padding-left: 18px; display: grid; gap: 6px; color: var(--text-2); }
+
+/* ───────────────────────── Responsive ───────────────────────── */
+@media (max-width: 1480px) {
+  .brand span.full, .progress-pill .lbl { display: none; }
+  .nav-links a { padding: 7px 10px; }
+}
+@media (max-width: 1180px) {
+  .sim { grid-template-columns: 1fr 1fr; }
+  .sim .col-pipe { grid-column: 1 / -1; grid-row: 1; }
+  .oe { grid-template-columns: repeat(4, 1fr); }
+  .analogy { grid-template-columns: repeat(3, 1fr); }
+  .an-step .arrow { display: none; }
+}
+@media (max-width: 900px) {
+  .hero-grid, .tabpanel.active, .ctx-wrap, .quiz, .bulk-grid, .foot-grid { grid-template-columns: minmax(0, 1fr); }
+  .sim { grid-template-columns: minmax(0, 1fr); }
+  .bulk-col, .ctx-table, .ctx-detail { min-width: 0; }
+  .progress-pill .lbl { display: none; }
+  .oe-detail { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .wrap { padding: 0 16px; }
+  .pillar-grid, .analogy, .kpis { grid-template-columns: 1fr 1fr; }
+  .oe { grid-template-columns: repeat(2, 1fr); }
+  .ctx-table { padding: 10px; }
+  .ctx-grid { grid-template-columns: 52px repeat(4, minmax(0, 1fr)); gap: 4px; }
+  .ctx-grid .h { font-size: 10px; letter-spacing: .02em; padding: 4px 2px; }
+  .ctx-cell { min-height: 60px; font-size: 10.5px; padding: 6px; overflow-wrap: anywhere; }
+  .facts { grid-template-columns: 1fr; }
+  .brand span.full { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+  html { scroll-behavior: auto; }
+}
+@media print {
+  .nav, .sim-actions, .presets { display: none; }
+  body { background: #fff; }
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════ NAV ═══════════════════════════ -->
+<header class="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true">⚡</span><span><span class="full">TechSolutionApp · </span>Order Workflow</span></a>
+    <nav class="nav-links" aria-label="Sections">
+      <a href="#analogy" data-sec="analogy"><span class="seen"></span>Big picture</a>
+      <a href="#simulator" data-sec="simulator"><span class="seen"></span>Simulator</a>
+      <a href="#deep-dive" data-sec="deep-dive"><span class="seen"></span>Deep dive</a>
+      <a href="#execution" data-sec="execution"><span class="seen"></span>Order of execution</a>
+      <a href="#bulk" data-sec="bulk"><span class="seen"></span>Bulkification</a>
+      <a href="#contexts" data-sec="contexts"><span class="seen"></span>Trigger contexts</a>
+      <a href="#quiz" data-sec="quiz"><span class="seen"></span>Quiz</a>
+    </nav>
+    <div class="nav-right">
+      <div class="progress-pill" title="Sections explored"><span class="lbl" id="progLabel">0/7 explored</span><div class="progress-track"><div class="progress-fill" id="progFill"></div></div></div>
+      <button class="icon-btn" id="themeBtn" aria-label="Toggle light/dark theme" title="Toggle theme">🌓</button>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+
+<!-- ═══════════════════════════ HERO ═══════════════════════════ -->
+<div class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="eyebrow">Learning Roadmap · Phase 4.1 · Priority 1</div>
+      <h1><span class="gradient-text">Advanced Order Processing</span><br>explained, step by step.</h1>
+      <p class="lede">What happens between someone clicking <b>“Place order”</b> and the stock dashboard updating? Four Salesforce building blocks pass the order along like a relay team. You'll play with each one here.</p>
+      <div class="hero-cta">
+        <a class="btn primary" href="#simulator">▶ Run the live simulator</a>
+        <a class="btn" href="#analogy">Start with the big picture</a>
+      </div>
+      <div class="hero-meta">
+        <span>⏱ ~25 min</span><span>🎯 Beginner → Intermediate</span><span>🧩 Based on the real code in this repo</span>
+      </div>
+    </div>
+    <div class="pillar-grid">
+      <button class="pillar valid" data-goto="validation"><span class="bar"></span><span class="num">01</span><span class="ico">🛡️</span><h3>Validation Rules</h3><p>The bouncer. Bad orders never get in.</p></button>
+      <button class="pillar trigger" data-goto="triggers"><span class="bar"></span><span class="num">02</span><span class="ico">⚙️</span><h3>Apex Triggers</h3><p>The robot. Runs code automatically on every save.</p></button>
+      <button class="pillar stock" data-goto="stock"><span class="bar"></span><span class="num">03</span><span class="ico">📦</span><h3>Stock Management</h3><p>The stock keeper. Counts every unit, raises the alarm.</p></button>
+      <button class="pillar lwc" data-goto="lwc"><span class="bar"></span><span class="num">04</span><span class="ico">📊</span><h3>LWC Dashboard</h3><p>The control room. See it all, live.</p></button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════ ANALOGY ═══════════════════════════ -->
+<section id="analogy" data-track>
+  <div class="wrap">
+    <div class="eyebrow">The big picture</div>
+    <h2 class="section-title">Think of it as a restaurant kitchen</h2>
+    <p class="section-lede">Every Salesforce piece below has a job you already know from ordering food. Keep this picture in mind and the code will make sense.</p>
+    <div class="analogy">
+      <div class="card an-step"><span class="arrow">▶</span><div class="emoji">🧑‍🍳</div><h4>Waiter takes the order</h4><div class="maps"><span class="chip lwc">LWC form</span></div><p>Checks the obvious stuff at the table: “you didn't pick a dish.”</p></div>
+      <div class="card an-step"><span class="arrow">▶</span><div class="emoji">🔪</div><h4>Chef preps the ticket</h4><div class="maps"><span class="chip trigger">Before trigger</span></div><p>Works out the price and writes a ticket number, before anything is final.</p></div>
+      <div class="card an-step"><span class="arrow">▶</span><div class="emoji">📋</div><h4>House rules</h4><div class="maps"><span class="chip valid">Validation rules</span></div><p>“Kitchen closes at 5.” “We're out of that.” Rules apply to every order, however it came in.</p></div>
+      <div class="card an-step"><span class="arrow">▶</span><div class="emoji">🧾</div><h4>Ticket on the rail</h4><div class="maps"><span class="chip db">Database save</span></div><p>The order is written down, but it can still be torn up if something goes wrong.</p></div>
+      <div class="card an-step"><span class="arrow">▶</span><div class="emoji">🥫</div><h4>Pantry gets updated</h4><div class="maps"><span class="chip stock">After trigger · stock</span></div><p>Ingredients are deducted. Running low? Someone gets told to restock.</p></div>
+      <div class="card an-step"><div class="emoji">📺</div><h4>Order screen updates</h4><div class="maps"><span class="chip lwc">LWC dashboard</span></div><p>Everyone sees the new order and the pantry levels, without asking.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════ SIMULATOR ═══════════════════════════ -->
+<section id="simulator" data-track>
+  <div class="wrap">
+    <div class="eyebrow">Hands-on</div>
+    <h2 class="section-title">Live order simulator</h2>
+    <p class="section-lede">Place an order and watch it move through every stage. Try a scenario that <b>breaks</b>, too: the stage where an order fails teaches you the most. Turn on <b>step mode</b> to go one stage at a time.</p>
+
+    <div class="sim">
+      <!-- Controls -->
+      <div class="card panel col-form">
+        <h3>🛒 New order <span class="sub">Device_Order__c</span></h3>
+        <div class="presets" role="group" aria-label="Scenarios">
+          <button class="preset" data-preset="happy">✅ Happy path</button>
+          <button class="preset" data-preset="low">📉 Trigger low stock</button>
+          <button class="preset" data-preset="oversell">🚫 Oversell</button>
+          <button class="preset" data-preset="night">🌙 After hours</button>
+          <button class="preset" data-preset="api">🕳️ API with no device</button>
+        </div>
+        <div class="field"><label for="fCustomer">Customer</label><input class="input" id="fCustomer" value="Ada Lovelace" autocomplete="off"></div>
+        <div class="field"><label for="fDevice">Device</label><select class="select" id="fDevice"></select></div>
+        <div class="field">
+          <label for="fQty">Quantity</label>
+          <div class="qty-row">
+            <button class="btn sm" type="button" data-qty="-1" aria-label="Decrease quantity">−</button>
+            <input class="input" id="fQty" type="number" value="2" step="1">
+            <button class="btn sm" type="button" data-qty="1" aria-label="Increase quantity">+</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="fHour">Time the order is placed (GMT)</label>
+          <input class="range" id="fHour" type="range" min="0" max="23" value="14">
+          <div class="hour-readout"><span id="hourLabel">14:00</span><span id="hourHint"></span></div>
+        </div>
+        <label class="toggle"><input type="checkbox" id="fBypass"><span><b>Skip the LWC form</b>: insert via API or Data Loader, so no UI checks run</span></label>
+        <div class="price-line"><span>Estimated total</span><b id="estTotal">$0</b></div>
+        <div class="sim-actions">
+          <button class="btn primary" id="runBtn">▶ Place order</button>
+          <label class="toggle" style="margin:4px 0 0"><input type="checkbox" id="fStep"><span><b>Step mode</b>: pause after each stage</span></label>
+          <div class="speed" role="group" aria-label="Animation speed">
+            <button data-speed="0.5" aria-pressed="false">Slow</button>
+            <button data-speed="1" aria-pressed="true">Normal</button>
+            <button data-speed="2.5" aria-pressed="false">Fast</button>
+          </div>
+          <button class="btn ghost sm" id="resetBtn">↺ Reset inventory &amp; history</button>
+        </div>
+      </div>
+
+      <!-- Pipeline -->
+      <div class="col-pipe">
+        <div class="card narrator" id="narrator">
+          <div class="n-top"><span class="n-step" id="nStep">READY</span><span class="chip" id="nChip" hidden></span></div>
+          <h4 id="nTitle">Pick a scenario or fill in the form, then press “Place order”.</h4>
+          <p id="nText">Each stage lights up as the order reaches it. This box explains what that stage is doing, in plain English.</p>
+          <div class="n-code" id="nCode" hidden></div>
+          <div class="n-actions"><button class="btn sm primary" id="nextBtn" hidden>Next stage ▸</button></div>
+        </div>
+        <ol class="pipeline" id="pipeline" aria-live="polite"><div class="rail-fill" id="railFill"></div></ol>
+        <div class="result" id="result" role="status"><span class="r-ico" id="rIco"></span><div><b id="rTitle"></b><p id="rText"></p></div></div>
+      </div>
+
+      <!-- Dashboard -->
+      <div class="dash col-dash">
+        <div class="card panel">
+          <h3>📊 Inventory dashboard <span class="sub">LWC · refreshes on commit</span></h3>
+          <div class="kpis">
+            <div class="kpi" id="kOrders"><div class="k-label">Orders saved</div><div class="k-val">0</div></div>
+            <div class="kpi" id="kRevenue"><div class="k-label">Revenue</div><div class="k-val">$0</div></div>
+            <div class="kpi" id="kRejected"><div class="k-label">Rejected</div><div class="k-val">0</div></div>
+            <div class="kpi" id="kAlerts"><div class="k-label">Stock alerts</div><div class="k-val">0</div></div>
+          </div>
+          <h3 style="margin-top:18px">Stock levels</h3>
+          <div class="inv" id="inventory"></div>
+          <div class="legend-note" style="margin-top:12px"><span class="tick"></span> marks each device's minimum stock level. At or below it, the status is “Low Stock”.</div>
+        </div>
+        <div class="card panel">
+          <h3>🔔 Alerts</h3>
+          <div class="alerts" id="alerts"><div class="empty">No alerts yet. Try “Trigger low stock”.</div></div>
+        </div>
+        <div class="card panel">
+          <h3>🧾 Recent orders</h3>
+          <ul class="feed" id="feed"><li class="empty" style="background:none;border:0;padding:0;display:block">No orders yet.</li></ul>
+        </div>
+        <div class="card panel">
+          <h3>🖥️ Debug log <span class="sub">what Apex “sees”</span></h3>
+          <div class="console" id="console" aria-label="Simulated debug log"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════ DEEP DIVE ═══════════════════════════ -->
+<section id="deep-dive" data-track>
+  <div class="wrap">
+    <div class="eyebrow">Deep dive</div>
+    <h2 class="section-title">The four building blocks, up close</h2>
+    <p class="section-lede">Each tab explains one building block in plain English and then shows the code. Snippets marked <b>“from this repo”</b> are trimmed copies of real files in <code>force-app/</code>. Snippets marked <b>“pattern”</b> show how to build roadmap items that don't exist yet.</p>
+
+    <div class="tabs" role="tablist" aria-label="Building blocks">
+      <button class="tab" role="tab" id="tab-validation" aria-controls="panel-validation" aria-selected="true" style="--tc:var(--p-valid)"><span class="dot"></span>🛡️ Validation rules</button>
+      <button class="tab" role="tab" id="tab-triggers" aria-controls="panel-triggers" aria-selected="false" style="--tc:var(--p-trigger)"><span class="dot"></span>⚙️ Apex triggers</button>
+      <button class="tab" role="tab" id="tab-stock" aria-controls="panel-stock" aria-selected="false" style="--tc:var(--p-stock)"><span class="dot"></span>📦 Stock management</button>
+      <button class="tab" role="tab" id="tab-lwc" aria-controls="panel-lwc" aria-selected="false" style="--tc:var(--p-lwc)"><span class="dot"></span>📊 LWC dashboard</button>
+      <button class="tab" role="tab" id="tab-tests" aria-controls="panel-tests" aria-selected="false" style="--tc:var(--accent)"><span class="dot"></span>🧪 Testing it all</button>
+    </div>
+
+    <!-- Validation -->
+    <div class="tabpanel active" role="tabpanel" id="panel-validation" aria-labelledby="tab-validation" style="--tc:var(--p-valid)">
+      <div class="card dd-text">
+        <h3>Validation rules: the bouncer at the door</h3>
+        <p>A validation rule is a yes/no question written as a formula. If the formula is <b>TRUE</b>, the record is <b>wrong</b>: Salesforce blocks the save and shows your error message. No code and no deployment pipeline needed; an admin can build one in Setup in a couple of minutes.</p>
+        <h4>Key ideas</h4>
+        <ul>
+          <li><span>The formula describes the <b>error</b> case. It's the opposite of how most people first think about it.</span></li>
+          <li><span>They run on <b>every</b> save: the UI, the API, Data Loader, Flows and Apex. That's why they matter more than checks in the form.</span></li>
+          <li><span>You can reach into related records: <code>Device__r.Stock_Quantity__c</code> reads the stock on the chosen device.</span></li>
+          <li><span>If several rules fail, the user sees <b>all</b> the errors at once.</span></li>
+        </ul>
+        <h4>In this repo</h4>
+        <div class="files"><code>Device_Required</code><code>Positive_Quantity_Required</code><code>Stock_Availability_Check</code><code>Business_Hours_Only</code><code>Valid_Discount_Range</code></div>
+        <div class="callout warn"><b>⚠ Gotcha worth knowing:</b> <code>NOW()</code> returns a date/time, but <code>HOUR()</code> expects a time, so the formula needs <code>HOUR(TIMEVALUE(NOW()))</code>. That value is in <b>GMT</b>, not the user's time zone. A “9 to 5” rule written in GMT is 4 AM to noon in New York. The “recommended” tab shows a safer version.</div>
+      </div>
+      <div class="card code-card" data-codeset>
+        <div class="code-tabs" role="tablist">
+          <button class="code-tab" aria-selected="true" data-code="c-vr-stock" data-lang="formula">Stock_Availability_Check · from this repo</button>
+          <button class="code-tab" aria-selected="false" data-code="c-vr-device" data-lang="formula">Device_Required</button>
+          <button class="code-tab" aria-selected="false" data-code="c-vr-hours" data-lang="formula">Business hours · recommended</button>
+          <button class="copy" type="button">Copy</button>
+        </div>
+        <pre class="code"><code></code></pre>
+      </div>
+    </div>
+
+    <!-- Triggers -->
+    <div class="tabpanel" role="tabpanel" id="panel-triggers" aria-labelledby="tab-triggers" style="--tc:var(--p-trigger)" hidden>
+      <div class="card dd-text">
+        <h3>Apex triggers: the robot that never sleeps</h3>
+        <p>A trigger is code that Salesforce runs <b>automatically</b> when records are inserted, updated or deleted. Nobody clicks a button. In this app, <code>OrderTrigger</code> fires on every <code>Device_Order__c</code> save.</p>
+        <h4>Key ideas</h4>
+        <ul>
+          <li><span><b>Before</b> triggers change the record that's about to be saved (price, confirmation number) with no extra DML.</span></li>
+          <li><span><b>After</b> triggers run once the record has an Id. Use them to change <i>other</i> records, like the device's stock.</span></li>
+          <li><span>Keep the trigger thin: it only routes to a <b>handler class</b>, which holds the logic and is easy to test.</span></li>
+          <li><span>Triggers receive up to <b>200 records</b> at once. Never put a query or DML statement inside a loop (see the bulkification lab).</span></li>
+        </ul>
+        <h4>In this repo</h4>
+        <div class="files"><code>triggers/OrderTrigger.trigger</code><code>classes/OrderTriggerHandler.cls</code><code>triggers/Order__cTrigger.trigger</code><code>classes/OrderEventPublisher.cls</code></div>
+        <div class="callout"><b>💡 Order matters:</b> before triggers run <b>before</b> custom validation rules. That's why <code>validateStockAvailability()</code> in the before trigger can reject an oversell even before <code>Stock_Availability_Check</code> gets a chance to.</div>
+      </div>
+      <div class="card code-card" data-codeset>
+        <div class="code-tabs" role="tablist">
+          <button class="code-tab" aria-selected="true" data-code="c-trg" data-lang="apex">OrderTrigger.trigger · from this repo</button>
+          <button class="code-tab" aria-selected="false" data-code="c-trg-before" data-lang="apex">Handler: before logic</button>
+          <button class="copy" type="button">Copy</button>
+        </div>
+        <pre class="code"><code></code></pre>
+      </div>
+    </div>
+
+    <!-- Stock -->
+    <div class="tabpanel" role="tabpanel" id="panel-stock" aria-labelledby="tab-stock" style="--tc:var(--p-stock)" hidden>
+      <div class="card dd-text">
+        <h3>Stock management: the stock keeper</h3>
+        <p>Once an order is saved, the after trigger subtracts the quantity from <code>Device__c.Stock_Quantity__c</code>. It then recalculates <code>Stock_Status__c</code>: <b>In Stock</b>, <b>Low Stock</b> (at or below <code>Minimum_Stock_Level__c</code>) or <b>Out of Stock</b>.</p>
+        <h4>Key ideas</h4>
+        <ul>
+          <li><span>Group orders by device in a <code>Map&lt;Id, Decimal&gt;</code> first. Ten orders for the same laptop become one stock update.</span></li>
+          <li><span>The status is derived from the numbers, so it can never disagree with the stock count.</span></li>
+          <li><span>Everything happens in one transaction. If anything fails, the order <b>and</b> the stock change roll back together.</span></li>
+          <li><span>Edits and cancellations need care too: <code>adjustStockLevels()</code> adds back the difference when a quantity changes.</span></li>
+        </ul>
+        <h4>Still on the roadmap</h4>
+        <div class="files"><code>Low-stock alert notifications</code><code>Stock history object</code><code>Replenishment workflow</code><code>Restore stock on cancel</code></div>
+        <div class="callout"><b>🧠 Think about it:</b> two people buy the last laptop at the same instant. Both reads see “1 in stock”. Production systems handle this with <code>SELECT … FOR UPDATE</code> to lock the device row, which is a good next step for this project.</div>
+      </div>
+      <div class="card code-card" data-codeset>
+        <div class="code-tabs" role="tablist">
+          <button class="code-tab" aria-selected="true" data-code="c-stock" data-lang="apex">updateDeviceStock · from this repo</button>
+          <button class="code-tab" aria-selected="false" data-code="c-status" data-lang="apex">calculateStockStatus</button>
+          <button class="code-tab" aria-selected="false" data-code="c-alert" data-lang="apex">Low-stock alert · pattern</button>
+          <button class="copy" type="button">Copy</button>
+        </div>
+        <pre class="code"><code></code></pre>
+      </div>
+    </div>
+
+    <!-- LWC -->
+    <div class="tabpanel" role="tabpanel" id="panel-lwc" aria-labelledby="tab-lwc" style="--tc:var(--p-lwc)" hidden>
+      <div class="card dd-text">
+        <h3>LWC dashboard: the control room</h3>
+        <p>Lightning Web Components are modern JavaScript components that run inside Salesforce. The dashboard <b>reads</b> data from Apex with <code>@wire</code> and <b>listens</b> for Platform Events, so it can refresh itself the moment something changes. Nobody has to reload the page.</p>
+        <h4>Key ideas</h4>
+        <ul>
+          <li><span><code>@wire</code> calls a cacheable Apex method and re-renders when the data arrives.</span></li>
+          <li><span><code>refreshApex()</code> tells the wire to fetch fresh data. Cached data won't update on its own.</span></li>
+          <li><span><code>lightning/empApi</code> subscribes to a Platform Event channel. Events are delivered <b>after commit</b>, so the dashboard never shows data that later rolls back.</span></li>
+          <li><span>Always handle the loading, error and empty states. Style with SLDS so it looks native.</span></li>
+        </ul>
+        <h4>In this repo</h4>
+        <div class="files"><code>lwc/inventoryDashboard</code><code>lwc/orderDashboard</code><code>OrderStatusChangeEvent__e</code></div>
+        <div class="callout"><b>👀 Watch for it in the simulator:</b> stock drops in the debug log at stage 6, but the dashboard only changes at the last stage, after commit. That's the difference between the database changing and the user seeing it change.</div>
+      </div>
+      <div class="card code-card" data-codeset>
+        <div class="code-tabs" role="tablist">
+          <button class="code-tab" aria-selected="true" data-code="c-lwc-js" data-lang="js">stockMonitor.js · pattern</button>
+          <button class="code-tab" aria-selected="false" data-code="c-lwc-html" data-lang="html">stockMonitor.html</button>
+          <button class="code-tab" aria-selected="false" data-code="c-lwc-apex" data-lang="apex">DashboardController</button>
+          <button class="copy" type="button">Copy</button>
+        </div>
+        <pre class="code"><code></code></pre>
+      </div>
+    </div>
+
+    <!-- Tests -->
+    <div class="tabpanel" role="tabpanel" id="panel-tests" aria-labelledby="tab-tests" style="--tc:var(--accent)" hidden>
+      <div class="card dd-text">
+        <h3>Testing: proof it works (and keeps working)</h3>
+        <p>Salesforce requires 75% code coverage to deploy Apex. This roadmap aims higher: <b>90%+</b> on the trigger. More importantly, a good test proves behaviour (“stock went from 20 to 15”), not just that the lines ran.</p>
+        <h4>What to test</h4>
+        <ul>
+          <li><span><b>Happy path:</b> stock is deducted and the status is updated.</span></li>
+          <li><span><b>Rejections:</b> an oversell throws a <code>DmlException</code> and stock is unchanged.</span></li>
+          <li><span><b>Bulk:</b> insert 200 orders in one statement and stay within governor limits.</span></li>
+          <li><span><b>Boundaries:</b> landing exactly on <code>Minimum_Stock_Level__c</code> means “Low Stock”, and 0 means “Out of Stock”.</span></li>
+        </ul>
+        <div class="callout warn"><b>⚠ Heads-up:</b> <code>Business_Hours_Only</code> also runs during tests, so a test can pass at 2 PM and fail at 9 PM. Give the rule a bypass (for example a custom permission assigned in the test) so your tests don't depend on the clock.</div>
+      </div>
+      <div class="card code-card" data-codeset>
+        <div class="code-tabs" role="tablist">
+          <button class="code-tab" aria-selected="true" data-code="c-test" data-lang="apex">OrderTriggerHandlerTest · pattern</button>
+          <button class="copy" type="button">Copy</button>
+        </div>
+        <pre class="code"><code></code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════ ORDER OF EXECUTION ═══════════════════════════ -->
+<section id="execution" data-track>
+  <div class="wrap">
+    <div class="eyebrow">How Salesforce saves a record</div>
+    <h2 class="section-title">The order of execution</h2>
+    <p class="section-lede">Every save follows the same fixed sequence. Most “why didn't my rule fire?” bugs come from misremembering it. Click each step.</p>
+    <div class="txn-band"><span>⟵ one database transaction: all of it succeeds, or none of it does ⟶</span><span class="line"></span><span>after commit</span></div>
+    <div class="oe" id="oe"></div>
+    <div class="card oe-detail" id="oeDetail"></div>
+    <div class="oe-legend"><span class="chip db">Platform / database</span><span class="chip trigger">Apex trigger</span><span class="chip valid">Validation</span><span class="chip lwc">Visible to users</span></div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════ BULK LAB ═══════════════════════════ -->
+<section id="bulk" data-track>
+  <div class="wrap">
+    <div class="eyebrow">Bulkification lab</div>
+    <h2 class="section-title">Why “no queries in loops” matters</h2>
+    <p class="section-lede">Salesforce is shared by many companies, so each transaction gets hard <b>governor limits</b>: 100 SOQL queries and 150 DML statements. A Data Loader import hands your trigger up to 200 records at once. Drag the slider and watch what happens.</p>
+
+    <div class="card bulk-top">
+      <div><div class="k-label" style="font-size:12.5px;color:var(--muted);font-weight:600">Orders in one insert</div><div class="big" id="bulkN">1</div></div>
+      <div class="slider-wrap">
+        <label class="sr-only" for="bulkRange">Number of orders inserted at once</label>
+        <input class="range" id="bulkRange" type="range" min="1" max="200" value="1">
+        <div class="marks"><span>1 (form)</span><span>50</span><span>100 (SOQL limit)</span><span>150</span><span>200 (one trigger batch)</span></div>
+      </div>
+    </div>
+
+    <div class="bulk-grid">
+      <div class="card bulk-col">
+        <h3>❌ Query inside the loop</h3>
+        <div class="mini-code">for (Device_Order__c o : Trigger.new) {
+  Device__c d = [SELECT … WHERE Id = :o.Device__c];
+  d.Stock_Quantity__c -= o.Quantity__c;
+  update d;
+}</div>
+        <div class="dots" id="dotsBad" aria-hidden="true"></div>
+        <div class="lim"><div class="lim-head"><span>SOQL queries</span><b id="badSoql">1 / 100</b></div><div class="meter"><div class="m-fill" id="badSoqlBar"></div></div></div>
+        <div class="lim"><div class="lim-head"><span>DML statements</span><b id="badDml">1 / 150</b></div><div class="meter"><div class="m-fill" id="badDmlBar"></div></div></div>
+        <div class="verdict" id="badVerdict"></div>
+      </div>
+      <div class="card bulk-col">
+        <h3>✅ Collect, query once, update once</h3>
+        <div class="mini-code">Map&lt;Id, Decimal&gt; qty = …;      // 1. collect
+List&lt;Device__c&gt; ds = [SELECT …   // 2. one query
+  WHERE Id IN :qty.keySet()];
+for (Device__c d : ds) { … }      // 3. change in memory
+update ds;                         // 4. one DML</div>
+        <div class="dots" id="dotsGood" aria-hidden="true"></div>
+        <div class="lim"><div class="lim-head"><span>SOQL queries</span><b id="goodSoql">1 / 100</b></div><div class="meter"><div class="m-fill" id="goodSoqlBar"></div></div></div>
+        <div class="lim"><div class="lim-head"><span>DML statements</span><b id="goodDml">1 / 150</b></div><div class="meter"><div class="m-fill" id="goodDmlBar"></div></div></div>
+        <div class="verdict good"><span>✅</span><span><b>Flat cost.</b> 1 order or 200 orders cost the same: one query and one update.</span></div>
+      </div>
+      <div class="card bulk-col">
+        <h3>📂 This repo's <code style="font-size:.8em">OrderTrigger</code></h3>
+        <p style="font-size:14px;margin:0">The real trigger calls six handler methods. Each one collects first, then queries once:</p>
+        <div class="mini-code">before: calculateOrderTotals       1 SOQL
+        validateStockAvailability  1 SOQL
+        generateConfirmationNumbers –
+after:  updateDeviceStock          1 SOQL · 1 DML
+        sendOrderConfirmation      –
+        createAuditTrail           –
+        updateStockStatus          1 SOQL · 1 DML</div>
+        <div class="lim"><div class="lim-head"><span>SOQL queries</span><b>4 / 100</b></div><div class="meter"><div class="m-fill" style="width:4%;background:var(--good)"></div></div></div>
+        <div class="lim"><div class="lim-head"><span>DML statements</span><b>2 / 150</b></div><div class="meter"><div class="m-fill" style="width:1.4%;background:var(--good)"></div></div></div>
+        <div class="verdict good"><span>✅</span><span><b>Bulk-safe:</b> 4 queries and 2 updates whether it's 1 order or 200. The <code>insert</code> that started it all adds one more DML to the same transaction.</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════ CONTEXTS ═══════════════════════════ -->
+<section id="contexts" data-track>
+  <div class="wrap">
+    <div class="eyebrow">Trigger contexts</div>
+    <h2 class="section-title">Before or after? Insert or update?</h2>
+    <p class="section-lede">A trigger can run at seven moments. Each one gives you different data and different powers. Click a cell to see what you can do there and whether this project uses it.</p>
+    <div class="ctx-wrap">
+      <div class="card ctx-table"><div class="ctx-grid" id="ctxGrid"></div></div>
+      <div class="card ctx-detail" id="ctxDetail"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════ QUIZ ═══════════════════════════ -->
+<section id="quiz" data-track>
+  <div class="wrap">
+    <div class="eyebrow">Check yourself</div>
+    <h2 class="section-title">Quick quiz</h2>
+    <p class="section-lede">Eight questions, each with an explanation after you answer. Your best score is saved in this browser.</p>
+    <div class="quiz">
+      <div class="card q-card" id="qCard"></div>
+      <div class="card score-card">
+        <div class="score-ring">
+          <svg width="140" height="140" viewBox="0 0 140 140" aria-hidden="true">
+            <circle cx="70" cy="70" r="60" fill="none" stroke="var(--surface-3)" stroke-width="12"/>
+            <circle id="scoreArc" cx="70" cy="70" r="60" fill="none" stroke="var(--accent)" stroke-width="12" stroke-linecap="round" stroke-dasharray="377" stroke-dashoffset="377" style="transition:stroke-dashoffset .6s ease"/>
+          </svg>
+          <div class="val" id="scoreVal">0/8</div>
+        </div>
+        <p id="scoreMsg">Answer questions to fill the ring.</p>
+        <p style="font-size:13px;color:var(--muted)" id="bestScore"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="card foot-grid">
+      <div>
+        <h4>🚀 Build it yourself: suggested order</h4>
+        <ol>
+          <li>Read the four validation rules in <code>objects/Device_Order__c/validationRules</code> and break each one in a scratch org.</li>
+          <li>Follow <code>OrderTrigger</code> → <code>OrderTriggerHandler</code> with debug logs on. Match each log line to a simulator stage.</li>
+          <li>Build the missing roadmap pieces: low-stock alerts, stock history, and restoring stock on cancel.</li>
+          <li>Subscribe <code>inventoryDashboard</code> to a Platform Event so it refreshes live.</li>
+          <li>Write the bulk test with 200 orders and aim for 90%+ coverage.</li>
+        </ol>
+      </div>
+      <div>
+        <h4>📚 Related reading in this repo</h4>
+        <ol>
+          <li><code>LEARNING_ENHANCEMENT_ROADMAP_ITEMIZED.md</code> · Phase 4.1</li>
+          <li><code>ADVANCED_ORDER_WORKFLOW_DIAGRAM.md</code></li>
+          <li><code>PLATFORM_EVENTS_SUMMARY.md</code></li>
+          <li><code>docs/PHASE_4_ADVANCED_DASHBOARD_DESIGN.md</code></li>
+        </ol>
+        <p style="margin-top:14px;font-size:13px">A single self-contained file: open it in any browser, no internet or build step needed.</p>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- ═══════════════════════════ CODE SAMPLES ═══════════════════════════ -->
+<script type="text/plain" id="c-vr-stock">
+/* Stock_Availability_Check (Device_Order__c)
+   TRUE = error. Blocks orders larger than the stock on hand. */
+AND(
+    NOT(ISBLANK(Device__c)),
+    NOT(ISBLANK(Quantity__c)),
+    Quantity__c > Device__r.Stock_Quantity__c
+)
+
+/* Error message (merge fields read the related record):
+   "Order quantity cannot exceed available stock.
+    Available stock: {!Device__r.Stock_Quantity__c} units." */
+</script>
+<script type="text/plain" id="c-vr-device">
+/* Device_Required (Device_Order__c) */
+ISBLANK(Device__c)
+
+/* Positive_Quantity_Required (Device_Order__c) */
+OR(
+    ISBLANK(Quantity__c),
+    Quantity__c <= 0
+)
+
+/* Shown on the field itself via errorDisplayField,
+   so the user knows exactly what to fix. */
+</script>
+<script type="text/plain" id="c-vr-hours">
+/* Business_Hours_Only: recommended version
+   • TIMEVALUE() converts the DateTime so HOUR() can read it
+   • the result is in GMT, so pick hours for your org's time zone
+   • a custom permission lets admins, integrations and
+     test users bypass the rule */
+AND(
+    NOT($Permission.Bypass_Business_Hours),
+    OR(
+        HOUR(TIMEVALUE(NOW())) < 9,
+        HOUR(TIMEVALUE(NOW())) > 17
+    )
+)
+</script>
+<script type="text/plain" id="c-trg">
+// Thin trigger: it only decides WHEN to run, and the handler decides WHAT
+trigger OrderTrigger on Device_Order__c (before insert, before update,
+                                         after insert,  after update) {
+    if (Trigger.isBefore) {
+        if (Trigger.isInsert || Trigger.isUpdate) {
+            // Change the records being saved: no DML needed
+            OrderTriggerHandler.calculateOrderTotals(Trigger.new);
+            OrderTriggerHandler.validateStockAvailability(Trigger.new);
+            OrderTriggerHandler.generateConfirmationNumbers(Trigger.new);
+        }
+    }
+
+    if (Trigger.isAfter) {
+        if (Trigger.isInsert) {
+            // Records now have Ids, so update OTHER objects
+            OrderTriggerHandler.updateDeviceStock(Trigger.new);
+            OrderTriggerHandler.sendOrderConfirmation(Trigger.new);
+            OrderTriggerHandler.createAuditTrail(Trigger.new);
+            OrderTriggerHandler.updateStockStatus(Trigger.new);
+        }
+        if (Trigger.isUpdate) {
+            OrderTriggerHandler.handleStatusChanges(Trigger.new, Trigger.oldMap);
+            OrderTriggerHandler.adjustStockLevels(Trigger.new, Trigger.oldMap);
+            OrderTriggerHandler.updateStockStatus(Trigger.new);
+        }
+    }
+}
+</script>
+<script type="text/plain" id="c-trg-before">
+public static void validateStockAvailability(List<Device_Order__c> orders) {
+    // 1. Collect every device Id in the batch
+    Set<Id> deviceIds = new Set<Id>();
+    for (Device_Order__c order : orders) {
+        if (order.Device__c != null) {
+            deviceIds.add(order.Device__c);
+        }
+    }
+
+    // 2. ONE query for all of them
+    Map<Id, Device__c> deviceMap = new Map<Id, Device__c>([
+        SELECT Id, Stock_Quantity__c, Name
+        FROM Device__c
+        WHERE Id IN :deviceIds
+    ]);
+
+    // 3. addError() blocks just this record, with a friendly message
+    for (Device_Order__c order : orders) {
+        Device__c device = deviceMap.get(order.Device__c);
+        if (device != null && order.Quantity__c > device.Stock_Quantity__c) {
+            order.addError('Insufficient stock for ' + device.Name +
+                '. Available: ' + device.Stock_Quantity__c +
+                ', Requested: ' + order.Quantity__c);
+        }
+    }
+}
+</script>
+<script type="text/plain" id="c-stock">
+public static void updateDeviceStock(List<Device_Order__c> orders) {
+    // Total quantity per device: 3 laptop orders become 1 entry
+    Map<Id, Decimal> stockReductions = new Map<Id, Decimal>();
+    for (Device_Order__c order : orders) {
+        if (order.Device__c != null && order.Quantity__c != null) {
+            Decimal soFar = stockReductions.containsKey(order.Device__c)
+                ? stockReductions.get(order.Device__c) : 0;
+            stockReductions.put(order.Device__c, soFar + order.Quantity__c);
+        }
+    }
+
+    List<Device__c> devicesToUpdate = [
+        SELECT Id, Stock_Quantity__c
+        FROM Device__c
+        WHERE Id IN :stockReductions.keySet()
+    ];
+
+    for (Device__c device : devicesToUpdate) {
+        device.Stock_Quantity__c -= stockReductions.get(device.Id);
+        if (device.Stock_Quantity__c < 0) {
+            device.Stock_Quantity__c = 0;   // never negative
+        }
+    }
+
+    if (!devicesToUpdate.isEmpty()) {
+        update devicesToUpdate;             // one DML for the batch
+    }
+}
+</script>
+<script type="text/plain" id="c-status">
+// Called by updateStockStatus() after the stock is deducted
+private static String calculateStockStatus(Device__c device) {
+    if (device.Stock_Quantity__c == 0) {
+        return 'Out of Stock';
+    } else if (device.Stock_Quantity__c <= device.Minimum_Stock_Level__c) {
+        return 'Low Stock';
+    } else {
+        return 'In Stock';
+    }
+}
+</script>
+<script type="text/plain" id="c-alert">
+// Roadmap 4.1.3: "Create low stock alert system (threshold-based)"
+// Publish an event only when a device CROSSES into Low/Out of Stock,
+// so a busy day doesn't send 50 alerts for the same laptop.
+public static void raiseLowStockAlerts(Map<Id, String> oldStatusById,
+                                       List<Device__c> devices) {
+    List<Stock_Alert__e> alerts = new List<Stock_Alert__e>();
+    for (Device__c d : devices) {
+        String before = oldStatusById.get(d.Id);
+        Boolean crossed = d.Stock_Status__c != 'In Stock'
+                       && d.Stock_Status__c != before;
+        if (crossed) {
+            alerts.add(new Stock_Alert__e(
+                Device_Id__c   = d.Id,
+                Status__c      = d.Stock_Status__c,
+                Remaining__c   = d.Stock_Quantity__c
+            ));
+        }
+    }
+    if (!alerts.isEmpty()) {
+        EventBus.publish(alerts);   // delivered after the transaction commits
+    }
+}
+</script>
+<script type="text/plain" id="c-lwc-js">
+import { LightningElement, wire } from 'lwc';
+import { refreshApex } from '@salesforce/apex';
+import { subscribe, unsubscribe, onError } from 'lightning/empApi';
+import getDeviceStock from '@salesforce/apex/DashboardController.getDeviceStock';
+
+const CHANNEL = '/event/OrderStatusChangeEvent__e';
+
+export default class StockMonitor extends LightningElement {
+    devices = [];
+    error;
+    wired;          // keep the wire result so we can refresh it
+    subscription;
+
+    @wire(getDeviceStock)
+    handleStock(result) {
+        this.wired = result;
+        if (result.data) {
+            this.devices = result.data.map((d) => ({
+                ...d,
+                pct: Math.round((d.Stock_Quantity__c / d.Capacity__c) * 100),
+                isLow: d.Stock_Status__c !== 'In Stock'
+            }));
+            this.error = undefined;
+        } else if (result.error) {
+            this.error = result.error;
+        }
+    }
+
+    connectedCallback() {
+        // Platform Events arrive AFTER commit, so data is final
+        subscribe(CHANNEL, -1, () => refreshApex(this.wired))
+            .then((sub) => { this.subscription = sub; });
+        onError((err) => console.error('empApi error', err));
+    }
+
+    disconnectedCallback() {
+        if (this.subscription) unsubscribe(this.subscription);
+    }
+
+    get isLoading() { return !this.wired || (!this.wired.data && !this.wired.error); }
+}
+</script>
+<script type="text/plain" id="c-lwc-html">
+<template>
+    <lightning-card title="Stock levels" icon-name="standard:product">
+        <template lwc:if={isLoading}>
+            <lightning-spinner alternative-text="Loading stock"></lightning-spinner>
+        </template>
+
+        <template lwc:elseif={error}>
+            <p class="slds-p-around_medium slds-text-color_error">
+                Couldn't load stock. Please refresh.
+            </p>
+        </template>
+
+        <template lwc:else>
+            <ul class="slds-p-around_medium">
+                <template for:each={devices} for:item="d">
+                    <li key={d.Id} class="slds-m-bottom_small">
+                        <span>{d.Name}</span>
+                        <lightning-progress-bar value={d.pct}></lightning-progress-bar>
+                        <!-- status is text + icon, never colour alone -->
+                        <template lwc:if={d.isLow}>
+                            <lightning-icon icon-name="utility:warning" size="xx-small"></lightning-icon>
+                        </template>
+                        <span>{d.Stock_Quantity__c} · {d.Stock_Status__c}</span>
+                    </li>
+                </template>
+            </ul>
+        </template>
+    </lightning-card>
+</template>
+</script>
+<script type="text/plain" id="c-lwc-apex">
+public with sharing class DashboardController {
+    // cacheable=true is required for @wire, and lets the client cache results
+    @AuraEnabled(cacheable=true)
+    public static List<Device__c> getDeviceStock() {
+        return [
+            SELECT Id, Name, Stock_Quantity__c, Minimum_Stock_Level__c,
+                   Stock_Status__c
+            FROM Device__c
+            WHERE Active__c = true
+            WITH USER_MODE              // enforce field & object security
+            ORDER BY Stock_Quantity__c ASC
+            LIMIT 50
+        ];
+    }
+}
+</script>
+<script type="text/plain" id="c-test">
+@isTest
+private class OrderTriggerHandlerTest {
+
+    @testSetup
+    static void setup() {
+        insert new Device__c(Name = 'Laptop Pro 14', Price__c = 1299,
+                             Stock_Quantity__c = 20, Minimum_Stock_Level__c = 5);
+    }
+
+    @isTest
+    static void deductsStockAndPricesOrder() {
+        Device__c laptop = [SELECT Id FROM Device__c LIMIT 1];
+
+        Test.startTest();
+        insert new Device_Order__c(Device__c = laptop.Id, Quantity__c = 5);
+        Test.stopTest();
+
+        laptop = [SELECT Stock_Quantity__c, Stock_Status__c FROM Device__c];
+        Assert.areEqual(15, laptop.Stock_Quantity__c, '20 - 5 should leave 15');
+        Assert.areEqual('In Stock', laptop.Stock_Status__c);
+    }
+
+    @isTest
+    static void rejectsOversellAndLeavesStockAlone() {
+        Device__c laptop = [SELECT Id FROM Device__c LIMIT 1];
+        try {
+            insert new Device_Order__c(Device__c = laptop.Id, Quantity__c = 21);
+            Assert.fail('Expected the oversell to be blocked');
+        } catch (DmlException e) {
+            Assert.isTrue(e.getMessage().contains('Insufficient stock'));
+        }
+        Assert.areEqual(20, [SELECT Stock_Quantity__c FROM Device__c].Stock_Quantity__c);
+    }
+
+    @isTest
+    static void handles200OrdersInOneInsert() {
+        Device__c laptop = [SELECT Id FROM Device__c LIMIT 1];
+        update new Device__c(Id = laptop.Id, Stock_Quantity__c = 500);
+
+        List<Device_Order__c> orders = new List<Device_Order__c>();
+        for (Integer i = 0; i < 200; i++) {
+            orders.add(new Device_Order__c(Device__c = laptop.Id, Quantity__c = 1));
+        }
+
+        Test.startTest();
+        insert orders;                          // one trigger batch of 200
+        Assert.isTrue(Limits.getQueries() < 10, 'Must not query per record');
+        Test.stopTest();
+
+        Assert.areEqual(300, [SELECT Stock_Quantity__c FROM Device__c].Stock_Quantity__c);
+    }
+}
+</script>
+
+<!-- ═══════════════════════════ APP ═══════════════════════════ -->
+<script>
+(() => {
+'use strict';
+
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const money = (n) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(n);
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage unavailable */ } }
+};
+
+/* ───────────── Theme ───────────── */
+const root = document.documentElement;
+const savedTheme = store.get('owe-theme', null);
+if (savedTheme) root.dataset.theme = savedTheme;
+else if (window.matchMedia('(prefers-color-scheme: light)').matches) root.dataset.theme = 'light';
+$('#themeBtn').addEventListener('click', () => {
+  const next = root.dataset.theme === 'light' ? 'dark' : 'light';
+  root.dataset.theme = next;
+  store.set('owe-theme', next);
+});
+
+/* ───────────── Section progress ───────────── */
+const SECTIONS = $$('[data-track]').map((s) => s.id);
+const visited = new Set(store.get('owe-visited', []));
+function paintProgress() {
+  $$('.nav-links a').forEach((a) => a.classList.toggle('visited', visited.has(a.dataset.sec)));
+  const n = SECTIONS.filter((s) => visited.has(s)).length;
+  $('#progLabel').textContent = `${n}/${SECTIONS.length} explored`;
+  $('#progFill').style.width = `${(n / SECTIONS.length) * 100}%`;
+}
+const io = new IntersectionObserver((entries) => {
+  entries.forEach((e) => {
+    if (!e.isIntersecting) return;
+    const id = e.target.id;
+    $$('.nav-links a').forEach((a) => a.classList.toggle('active', a.dataset.sec === id));
+    if (!visited.has(id)) { visited.add(id); store.set('owe-visited', [...visited]); paintProgress(); }
+  });
+}, { rootMargin: '-40% 0px -55% 0px' });
+SECTIONS.forEach((id) => io.observe(document.getElementById(id)));
+paintProgress();
+
+/* ───────────── Syntax highlighting ───────────── */
+const KEYWORDS = {
+  apex: 'trigger on before after insert update delete undelete if else for while return new public private protected static void class with sharing without list set map string integer decimal boolean id select from where in and or not limit order by asc desc null true false try catch throw final this istest testsetup user_mode',
+  js: 'import export default class extends const let var if else for return new this async await from of try catch true false null undefined get',
+  formula: 'and or not isblank hour now timevalue today ispickval',
+  html: ''
+};
+const RE_CODE = /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|('(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"|`(?:[^`\\]|\\.)*`)|(@[A-Za-z]+|\$[A-Za-z]+(?=\.))|(\b\d+(?:\.\d+)?\b)|([A-Za-z_$][\w$]*)/g;
+const RE_HTML = /(<!--[\s\S]*?-->)|("[^"\n]*")|(<\/?[a-zA-Z][\w-]*|\/?>)|(\{[^}\n]*\})/g;
+function highlight(src, lang) {
+  let out = '', last = 0, m;
+  if (lang === 'html') {
+    RE_HTML.lastIndex = 0;
+    while ((m = RE_HTML.exec(src))) {
+      out += esc(src.slice(last, m.index));
+      const cls = m[1] ? 't-com' : m[2] ? 't-str' : m[3] ? 't-tag' : 't-field';
+      out += `<span class="${cls}">${esc(m[0])}</span>`;
+      last = RE_HTML.lastIndex;
+    }
+    return out + esc(src.slice(last));
+  }
+  const kw = new Set(KEYWORDS[lang].split(' '));
+  RE_CODE.lastIndex = 0;
+  while ((m = RE_CODE.exec(src))) {
+    out += esc(src.slice(last, m.index));
+    const t = m[0];
+    let cls = '';
+    if (m[1]) cls = 't-com';
+    else if (m[2]) cls = 't-str';
+    else if (m[3]) cls = 't-dec';
+    else if (m[4]) cls = 't-num';
+    else if (kw.has(lang === 'js' ? t : t.toLowerCase())) cls = 't-kw';
+    else if (/__(c|r|e)$/.test(t)) cls = 't-field';
+    else if (/^[A-Z]/.test(t)) cls = 't-type';
+    out += cls ? `<span class="${cls}">${esc(t)}</span>` : esc(t);
+    last = RE_CODE.lastIndex;
+  }
+  return out + esc(src.slice(last));
+}
+const codeText = (id) => document.getElementById(id).textContent.replace(/^\s*\n/, '').replace(/\s+$/, '');
+
+$$('[data-codeset]').forEach((set) => {
+  const codeEl = $('pre code', set);
+  const tabs = $$('.code-tab', set);
+  let current = tabs[0];
+  const show = (tab) => {
+    current = tab;
+    tabs.forEach((t) => t.setAttribute('aria-selected', String(t === tab)));
+    codeEl.innerHTML = highlight(codeText(tab.dataset.code), tab.dataset.lang);
+  };
+  tabs.forEach((t) => t.addEventListener('click', () => show(t)));
+  show(current);
+  const copyBtn = $('.copy', set);
+  copyBtn.addEventListener('click', async () => {
+    const text = codeText(current.dataset.code);
+    try { await navigator.clipboard.writeText(text); }
+    catch (e) {
+      const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta);
+      ta.select(); try { document.execCommand('copy'); } catch (e2) { /* ignore */ } ta.remove();
+    }
+    copyBtn.textContent = 'Copied ✓';
+    setTimeout(() => { copyBtn.textContent = 'Copy'; }, 1400);
+  });
+});
+
+/* ───────────── Deep-dive tabs ───────────── */
+const ddTabs = $$('.tabs .tab');
+function selectTab(name) {
+  ddTabs.forEach((t) => {
+    const on = t.id === `tab-${name}`;
+    t.setAttribute('aria-selected', String(on));
+    const panel = document.getElementById(t.getAttribute('aria-controls'));
+    panel.hidden = !on;
+    panel.classList.toggle('active', on);
+  });
+}
+ddTabs.forEach((t, i) => {
+  t.addEventListener('click', () => selectTab(t.id.replace('tab-', '')));
+  t.addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    const next = ddTabs[(i + (e.key === 'ArrowRight' ? 1 : ddTabs.length - 1)) % ddTabs.length];
+    next.focus(); next.click();
+  });
+});
+$$('[data-goto]').forEach((b) => b.addEventListener('click', () => {
+  selectTab(b.dataset.goto);
+  document.getElementById('deep-dive').scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' });
+}));
+
+/* ═════════════════════════ SIMULATOR ═════════════════════════ */
+const DEVICE_SEED = [
+  { id: 'a01LAP', name: 'Laptop Pro 14', icon: '💻', price: 1299, stock: 20, cap: 30, min: 5 },
+  { id: 'a01PHN', name: 'Smartphone X', icon: '📱', price: 899, stock: 35, cap: 40, min: 8 },
+  { id: 'a01MON', name: 'UltraWide Monitor', icon: '🖥️', price: 449, stock: 9, cap: 20, min: 6 },
+  { id: 'a01HDS', name: 'Studio Headset', icon: '🎧', price: 199, stock: 3, cap: 25, min: 4 },
+  { id: 'a01WTC', name: 'Smart Watch', icon: '⌚', price: 349, stock: 0, cap: 20, min: 3 }
+];
+const statusOf = (d) => (d.stock === 0 ? 'Out of Stock' : d.stock <= d.min ? 'Low Stock' : 'In Stock');
+const statusTone = (s) => (s === 'In Stock' ? 'good' : s === 'Low Stock' ? 'warning' : 'critical');
+const statusIcon = (s) => (s === 'In Stock' ? '✓' : s === 'Low Stock' ? '▲' : '✕');
+
+let db;      // the "database": what Apex sees
+let ui;      // what the dashboard currently shows (only refreshed on commit)
+function freshState() {
+  const devices = DEVICE_SEED.map((d) => ({ ...d }));
+  devices.forEach((d) => { d.status = statusOf(d); });
+  return { devices, orders: [], rejected: 0, alerts: [], seq: 1 };
+}
+const clone = (o) => JSON.parse(JSON.stringify(o));
+db = freshState();
+ui = clone(db);
+
+/* Form */
+const fDevice = $('#fDevice'), fQty = $('#fQty'), fHour = $('#fHour'), fCustomer = $('#fCustomer'), fBypass = $('#fBypass'), fStep = $('#fStep');
+function fillDeviceSelect() {
+  const keep = fDevice.value;
+  fDevice.innerHTML = '<option value="">— Select a device —</option>' +
+    db.devices.map((d) => `<option value="${d.id}">${d.icon} ${esc(d.name)} · ${money(d.price)} · ${d.stock} in stock</option>`).join('');
+  fDevice.value = keep === undefined ? 'a01LAP' : keep;
+}
+fillDeviceSelect();
+fDevice.value = 'a01LAP';
+function updateFormHints() {
+  const h = Number(fHour.value);
+  $('#hourLabel').textContent = `${String(h).padStart(2, '0')}:00`;
+  const outside = h < 9 || h > 17;
+  $('#hourHint').innerHTML = outside ? '<span class="warn">▲ Outside 09:00–17:59</span>' : 'Within business hours';
+  const d = db.devices.find((x) => x.id === fDevice.value);
+  const q = Number(fQty.value);
+  $('#estTotal').textContent = d && q > 0 ? money(d.price * q) : '—';
+}
+[fDevice, fQty, fHour].forEach((el) => el.addEventListener('input', updateFormHints));
+$$('[data-qty]').forEach((b) => b.addEventListener('click', () => {
+  fQty.value = (Number(fQty.value) || 0) + Number(b.dataset.qty);
+  updateFormHints();
+}));
+updateFormHints();
+
+const PRESETS = {
+  happy:    { device: 'a01LAP', qty: 2, hour: 14, bypass: false, customer: 'Ada Lovelace' },
+  low:      { device: 'a01MON', qty: 4, hour: 11, bypass: false, customer: 'Grace Hopper' },
+  oversell: { device: 'a01HDS', qty: 10, hour: 15, bypass: false, customer: 'Alan Turing' },
+  night:    { device: 'a01PHN', qty: 1, hour: 21, bypass: false, customer: 'Night Owl Ltd' },
+  api:      { device: '', qty: 0, hour: 10, bypass: true, customer: 'Nightly import job' }
+};
+$$('[data-preset]').forEach((b) => b.addEventListener('click', () => {
+  if (running) return;
+  const p = PRESETS[b.dataset.preset];
+  fDevice.value = p.device; fQty.value = p.qty; fHour.value = p.hour; fBypass.checked = p.bypass; fCustomer.value = p.customer;
+  updateFormHints();
+  runOrder();
+}));
+
+/* Speed + step */
+let speed = 1;
+$$('.speed button').forEach((b) => b.addEventListener('click', () => {
+  speed = Number(b.dataset.speed);
+  $$('.speed button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+}));
+
+/* Debug console */
+const consoleEl = $('#console');
+let t0 = performance.now();
+function log(msg, level = 'info') {
+  const ms = Math.round(performance.now() - t0);
+  const ts = `+${String(ms).padStart(5, ' ')}ms`;
+  const line = document.createElement('div');
+  line.className = 'ln';
+  line.innerHTML = `<span class="ts">${ts}</span><span class="lv-${level}">${esc(msg)}</span>`;
+  consoleEl.appendChild(line);
+  consoleEl.scrollTop = consoleEl.scrollHeight;
+}
+function resetConsole() { consoleEl.innerHTML = ''; t0 = performance.now(); log('Ready. Waiting for an order…', 'dim'); }
+resetConsole();
+
+/* Dashboard render */
+function flashKpi(id) { const el = document.getElementById(id); el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 900); }
+function renderDashboard(changed = {}) {
+  const saved = ui.orders.length;
+  const revenue = ui.orders.reduce((s, o) => s + o.total, 0);
+  $('#kOrders .k-val').textContent = saved;
+  $('#kRevenue .k-val').textContent = money(revenue);
+  $('#kRejected .k-val').textContent = ui.rejected;
+  $('#kAlerts .k-val').textContent = ui.alerts.length;
+  if (changed.order) { flashKpi('kOrders'); flashKpi('kRevenue'); }
+  if (changed.rejected) flashKpi('kRejected');
+  if (changed.alert) flashKpi('kAlerts');
+
+  $('#inventory').innerHTML = ui.devices.map((d) => {
+    const tone = statusTone(d.status);
+    const pct = Math.max(0, Math.min(100, (d.stock / d.cap) * 100));
+    const color = tone === 'good' ? 'var(--good)' : tone === 'warning' ? 'var(--warning)' : 'var(--critical)';
+    return `<div class="inv-row" title="${esc(d.name)}: ${d.stock} of ${d.cap} capacity, minimum ${d.min}">
+      <span class="i-ico" aria-hidden="true">${d.icon}</span>
+      <span class="i-name">${esc(d.name)}</span>
+      <span class="i-qty">${d.stock} <span class="status-pill ${tone}">${statusIcon(d.status)} ${d.status}</span></span>
+      <div class="meter" role="img" aria-label="${esc(d.name)} stock ${d.stock} of ${d.cap}">
+        <div class="m-fill" style="width:${pct}%;background:${color}"></div>
+        <div class="m-min" style="left:calc(${(d.min / d.cap) * 100}% - 1px)"></div>
+      </div>
+    </div>`;
+  }).join('');
+
+  $('#alerts').innerHTML = ui.alerts.length
+    ? ui.alerts.slice(-4).reverse().map((a) => `<div class="alert ${a.status === 'Out of Stock' ? 'crit' : ''}">
+        <span>${a.status === 'Out of Stock' ? '✕' : '▲'}</span>
+        <span><b>${esc(a.device)}</b> is now <b>${a.status}</b> (${a.stock} left, minimum ${a.min}). Reorder suggested.</span></div>`).join('')
+    : '<div class="empty">No alerts yet. Try “Trigger low stock”.</div>';
+
+  $('#feed').innerHTML = ui.orders.length
+    ? ui.orders.slice(-4).reverse().map((o) => `<li>
+        <span class="f-no">${esc(o.conf)}</span><span class="f-amt">${money(o.total)}</span>
+        <span class="f-meta">${esc(o.customer)} · ${o.qty}× ${esc(o.device)}</span><span class="f-meta">${o.status}</span></li>`).join('')
+    : '<li class="empty" style="background:none;border:0;padding:0;display:block">No orders yet.</li>';
+}
+renderDashboard();
+
+/* Stage definitions */
+const STAGES = [
+  { id: 'ui', n: 1, title: 'LWC form checks', chip: ['lwc', 'LWC'], sub: 'The browser checks the obvious mistakes before calling the server.',
+    explain: 'The Lightning Web Component checks that a device is picked and the quantity is at least 1. That gives instant feedback, but it only protects this one screen.',
+    code: 'if (!this.deviceId || this.quantity < 1) { this.showError(…); return; }' },
+  { id: 'apex', n: 2, title: 'Apex inserts the record', chip: ['db', 'Apex · DML'], sub: 'The component calls an @AuraEnabled method, which runs insert.',
+    explain: 'The form calls an Apex method, and Apex runs an insert DML statement. A database transaction opens here: everything that follows succeeds or fails together.',
+    code: 'insert new Device_Order__c(Device__c = deviceId, Quantity__c = qty);' },
+  { id: 'before', n: 3, title: 'Before-insert trigger', chip: ['trigger', 'Trigger'], sub: 'OrderTrigger: price it, check stock, stamp a confirmation number.',
+    explain: 'OrderTrigger fires before the save. The handler works out Total_Price__c, checks that enough stock exists (and calls addError if not), and generates a confirmation number. It changes the record in memory, so no extra DML is needed.',
+    code: 'calculateOrderTotals() → validateStockAvailability() → generateConfirmationNumbers()' },
+  { id: 'rules', n: 4, title: 'Validation rules', chip: ['valid', 'Validation'], sub: 'Declarative rules on Device_Order__c. They run on every save, from any source.',
+    explain: 'Now Salesforce evaluates the custom validation rules. Each formula that returns TRUE adds an error, and if there are any errors, the whole save is rejected.',
+    code: 'Device_Required · Positive_Quantity_Required · Stock_Availability_Check · Business_Hours_Only' },
+  { id: 'save', n: 5, title: 'Saved, not yet committed', chip: ['db', 'Database'], sub: 'The record gets an Id, but the transaction can still roll back.',
+    explain: 'The order is written to the database and gets an Id, but the transaction is still open. If anything after this point fails, this save is undone too.',
+    code: 'Device_Order__c → Id assigned · Status__c = \'Pending\'' },
+  { id: 'stock', n: 6, title: 'After trigger: deduct stock', chip: ['stock', 'Stock'], sub: 'updateDeviceStock() changes a different object: Device__c.',
+    explain: 'Now that the order exists, the after trigger subtracts the quantity from the device\'s Stock_Quantity__c. Orders for the same device are summed first, then one DML updates every affected device.',
+    code: 'device.Stock_Quantity__c -= stockReductions.get(device.Id); update devicesToUpdate;' },
+  { id: 'status', n: 7, title: 'After trigger: stock status', chip: ['stock', 'Stock'], sub: 'updateStockStatus() recalculates In / Low / Out of Stock.',
+    explain: 'The handler compares the new stock with Minimum_Stock_Level__c. At or below the minimum it becomes “Low Stock”, and 0 means “Out of Stock”. A status change is where a low-stock alert gets raised (a roadmap item).',
+    code: 'Stock_Status__c = calculateStockStatus(device);' },
+  { id: 'notify', n: 8, title: 'After trigger: confirmation + audit', chip: ['trigger', 'Trigger'], sub: 'sendOrderConfirmation() and createAuditTrail().',
+    explain: 'Today these methods write to the debug log. The roadmap version sends a real email and stores an audit record. Emails are only actually sent if the transaction commits.',
+    code: 'sendOrderConfirmation(Trigger.new); createAuditTrail(Trigger.new);' },
+  { id: 'commit', n: 9, title: 'Commit → dashboard refreshes', chip: ['lwc', 'LWC'], sub: 'The transaction commits, an event is published, and the dashboard updates.',
+    explain: 'Everything succeeded, so the transaction commits. Post-commit work happens now: emails go out and Platform Events are delivered. The subscribed dashboard calls refreshApex() and redraws.',
+    code: "subscribe('/event/OrderStatusChangeEvent__e', -1, () => refreshApex(this.wired));" }
+];
+
+const pipelineEl = $('#pipeline');
+pipelineEl.insertAdjacentHTML('beforeend', STAGES.map((s) => `
+  <li class="stage" data-id="${s.id}" data-state="idle">
+    <div class="stage-dot"><span>${s.n}</span></div>
+    <div class="stage-body">
+      <div class="stage-head"><span class="stage-title">${s.title}</span><span class="chip ${s.chip[0]}">${s.chip[1]}</span><span class="stage-status"></span></div>
+      <div class="stage-sub">${s.sub}</div>
+      <div class="stage-detail"></div>
+    </div>
+  </li>`).join(''));
+
+const STATUS_LABEL = { active: '● Running', pass: '✓ Passed', fail: '✕ Failed', skip: '– Skipped', bypass: '↷ Bypassed', idle: '' };
+function setStage(id, state, detailHtml) {
+  const el = $(`.stage[data-id="${id}"]`, pipelineEl);
+  el.dataset.state = state;
+  $('.stage-status', el).textContent = STATUS_LABEL[state] || '';
+  const det = $('.stage-detail', el);
+  if (detailHtml !== undefined) { det.innerHTML = detailHtml; det.classList.toggle('open', !!detailHtml); }
+  // progress rail
+  const idx = STAGES.findIndex((s) => s.id === id);
+  const stagesEls = $$('.stage', pipelineEl);
+  const target = stagesEls[idx];
+  const top = stagesEls[0].offsetTop + 18;
+  $('#railFill').style.height = `${Math.max(0, target.offsetTop + 20 - top)}px`;
+}
+function resetPipeline() {
+  STAGES.forEach((s) => setStage(s.id, 'idle', ''));
+  $('#railFill').style.height = '0px';
+  $('#result').className = 'result';
+}
+
+function narrate(stage, extra) {
+  const nar = $('#narrator');
+  nar.style.setProperty('--nc', `var(--p-${{ lwc: 'lwc', db: 'db', trigger: 'trigger', valid: 'valid', stock: 'stock' }[stage.chip[0]]})`);
+  $('#nStep').textContent = `STAGE ${stage.n} / ${STAGES.length}`;
+  const chip = $('#nChip'); chip.hidden = false; chip.className = `chip ${stage.chip[0]}`; chip.textContent = stage.chip[1];
+  $('#nTitle').textContent = stage.title;
+  $('#nText').textContent = extra || stage.explain;
+  const code = $('#nCode'); code.hidden = false; code.textContent = stage.code;
+}
+
+/* Run control */
+let running = false;
+let runId = 0;
+let stepResolver = null;
+const nextBtn = $('#nextBtn');
+nextBtn.addEventListener('click', () => { if (stepResolver) { const r = stepResolver; stepResolver = null; r(); } });
+function wait(myRun) {
+  if (myRun !== runId) return Promise.resolve();
+  if (fStep.checked) {
+    nextBtn.hidden = false;
+    nextBtn.focus({ preventScroll: true });
+    return new Promise((res) => { stepResolver = res; }).then(() => { nextBtn.hidden = true; });
+  }
+  const ms = reduceMotion ? 250 : 1350 / speed;
+  return new Promise((res) => setTimeout(res, ms));
+}
+
+const li = (ok, html) => `<li><span>${ok === true ? '<span class="yes">✓</span>' : ok === false ? '<span class="no">✕</span>' : '•'}</span><span>${html}</span></li>`;
+const pad = (n) => String(n).padStart(2, '0');
+
+function stageLogic(id, ctx) {
+  const { input } = ctx;
+  const dev = ctx.device;
+  switch (id) {
+    case 'ui': {
+      if (input.bypass) {
+        log('UI skipped: record arrives via API / Data Loader', 'warn');
+        return { state: 'bypass', html: '<ul>' + li(null, 'No form, no browser checks. Only <b>server-side</b> rules can protect the data now.') + '</ul>' };
+      }
+      const checks = [
+        [!!input.customer.trim(), 'Customer name entered'],
+        [!!dev, 'Device selected'],
+        [Number.isInteger(input.qty) && input.qty >= 1, 'Quantity is a whole number ≥ 1']
+      ];
+      const ok = checks.every((c) => c[0]);
+      log(`LWC validate → ${ok ? 'ok' : 'blocked'}`, ok ? 'ok' : 'err');
+      return {
+        state: ok ? 'pass' : 'fail',
+        html: '<ul>' + checks.map((c) => li(c[0], c[1])).join('') + '</ul>',
+        fail: ok ? null : { title: 'Blocked in the browser', text: 'The form stopped the submit, so the server was never called. Nothing to roll back. (Try “Skip the LWC form” to see the server catch it instead.)' }
+      };
+    }
+    case 'apex': {
+      ctx.order = { Device__c: dev ? dev.id : null, Quantity__c: input.qty, Status__c: 'Pending', Customer: input.customer };
+      log('EXECUTION_STARTED · DML_BEGIN [Insert] Device_Order__c rows:1', 'info');
+      return { state: 'pass', html: `<ul>${li(true, `<code>insert</code> 1 × <code>Device_Order__c</code>`)}${li(null, 'Transaction opened')}</ul>` };
+    }
+    case 'before': {
+      log('CODE_UNIT_STARTED OrderTrigger on Device_Order__c trigger event BeforeInsert', 'dim');
+      const rows = [];
+      if (dev && input.qty != null) {
+        ctx.order.Total_Price__c = dev.price * input.qty;
+        rows.push(li(true, `calculateOrderTotals: ${money(dev.price)} × ${input.qty} = <b>${money(ctx.order.Total_Price__c)}</b>`));
+        log(`SOQL_EXECUTE · Device__c Price__c → ${dev.price}`, 'dim');
+      } else {
+        rows.push(li(null, 'calculateOrderTotals: no device, so it skips'));
+      }
+      if (dev && input.qty > dev.stock) {
+        const msg = `Insufficient stock for ${dev.name}. Available: ${dev.stock}, Requested: ${input.qty}`;
+        rows.push(li(false, `validateStockAvailability → <code>addError()</code>`));
+        log(`addError: ${msg}`, 'err');
+        return { state: 'fail', html: '<ul>' + rows.join('') + '</ul>',
+          fail: { title: 'Rejected by the before trigger', text: `“${msg}”. Apex caught the oversell before the validation rules even ran. The transaction rolls back and stock is untouched.` } };
+      }
+      rows.push(li(true, `validateStockAvailability: ${dev ? `${input.qty} ≤ ${dev.stock} in stock` : 'no device, so it skips'}`));
+      const now = new Date();
+      ctx.order.Confirmation_Number__c = `ORD-${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}-${pad(input.hour)}${pad(now.getMinutes())}${pad(now.getSeconds())}-${String(Math.floor(Math.random() * 1000)).padStart(3, '0')}`;
+      rows.push(li(true, `generateConfirmationNumbers → <code>${ctx.order.Confirmation_Number__c}</code>`));
+      log(`Confirmation_Number__c = ${ctx.order.Confirmation_Number__c}`, 'ok');
+      return { state: 'pass', html: '<ul>' + rows.join('') + '</ul>' };
+    }
+    case 'rules': {
+      const q = input.qty;
+      const rules = [
+        ['Device_Required', !dev, 'ISBLANK(Device__c)', 'Please select a device for this order.'],
+        ['Positive_Quantity_Required', q == null || !(q > 0), 'Quantity__c <= 0', 'Order quantity must be greater than zero.'],
+        ['Stock_Availability_Check', !!dev && q > dev.stock, 'Quantity__c > Device__r.Stock_Quantity__c', 'Order quantity cannot exceed available stock.'],
+        ['Business_Hours_Only', input.hour < 9 || input.hour > 17, `HOUR = ${input.hour}`, 'Orders can only be placed during business hours (9 AM – 5 PM).']
+      ];
+      const failed = rules.filter((r) => r[1]);
+      rules.forEach((r) => log(`VALIDATION_RULE ${r[0]} → ${r[1] ? 'FAIL' : 'pass'}`, r[1] ? 'err' : 'dim'));
+      const html = '<ul>' + rules.map((r) => li(!r[1], `<code>${r[0]}</code> <span style="color:var(--muted)">(${esc(r[2])})</span>`)).join('') + '</ul>';
+      if (failed.length) {
+        return { state: 'fail', html,
+          fail: { title: `Rejected by ${failed.length} validation rule${failed.length > 1 ? 's' : ''}`, text: failed.map((r) => `“${r[3]}”`).join(' ') + ' The user sees every failing message at once. Nothing is saved.' } };
+      }
+      return { state: 'pass', html };
+    }
+    case 'save': {
+      ctx.order.Id = `a0B${String(db.seq).padStart(4, '0')}x7Kq`;
+      db.seq += 1;
+      log(`DML_END · Id ${ctx.order.Id} (uncommitted)`, 'ok');
+      return { state: 'pass', html: `<ul>${li(true, `Id <code>${ctx.order.Id}</code>`)}${li(null, '<code>Status__c</code> = Pending · not committed yet')}</ul>` };
+    }
+    case 'stock': {
+      const before = dev.stock;
+      dev.stock = Math.max(0, dev.stock - input.qty);
+      ctx.stockBefore = before;
+      log('CODE_UNIT_STARTED OrderTrigger trigger event AfterInsert', 'dim');
+      log(`updateDeviceStock · ${dev.name}: ${before} → ${dev.stock}`, 'ok');
+      log('DML_BEGIN [Update] Device__c rows:1', 'dim');
+      return { state: 'pass', html: `<ul>${li(true, `<b>${esc(dev.name)}</b>: ${before} → <b>${dev.stock}</b> units`)}${li(null, 'Dashboard still shows the old number. It only refreshes on commit.')}</ul>` };
+    }
+    case 'status': {
+      const old = dev.status;
+      dev.status = statusOf(dev);
+      const changed = old !== dev.status;
+      const tone = statusTone(dev.status);
+      log(`updateStockStatus · ${dev.name}: ${old} → ${dev.status}`, tone === 'good' ? 'ok' : 'warn');
+      const rows = [li(true, `<code>Stock_Status__c</code>: ${old} → <span class="status-pill ${tone}">${statusIcon(dev.status)} ${dev.status}</span>`)];
+      if (changed && dev.status !== 'In Stock') {
+        ctx.alert = { device: dev.name, status: dev.status, stock: dev.stock, min: dev.min };
+        rows.push(li(null, `Crossed the minimum of ${dev.min}, so a <b>low-stock alert</b> is queued (roadmap 4.1.3)`));
+        log('Stock alert queued (published on commit)', 'warn');
+      } else {
+        rows.push(li(null, changed ? 'Status changed, no alert needed' : `No change: still above the minimum (${dev.min})`));
+      }
+      return { state: 'pass', html: '<ul>' + rows.join('') + '</ul>' };
+    }
+    case 'notify': {
+      log(`Order confirmation sent for: ${ctx.order.Confirmation_Number__c}`, 'info');
+      log(`Audit trail created: Id=${ctx.order.Id}, Total=${ctx.order.Total_Price__c}`, 'info');
+      return { state: 'pass', html: `<ul>${li(true, 'Confirmation queued for ' + esc(input.customer || 'customer'))}${li(true, 'Audit entry written')}</ul>` };
+    }
+    case 'commit': {
+      log('CUMULATIVE_LIMIT_USAGE · SOQL 4/100 · DML 3/150', 'dim');
+      log('COMMIT ✓ · OrderStatusChangeEvent__e delivered → dashboard refresh', 'ok');
+      return { state: 'pass', html: `<ul>${li(true, 'Transaction committed')}${li(true, 'Event delivered → <code>refreshApex()</code>')}</ul>` };
+    }
+    default: return { state: 'pass', html: '' };
+  }
+}
+
+async function runOrder() {
+  if (running) return;
+  running = true;
+  const myRun = ++runId;
+  $('#runBtn').disabled = true;
+  $$('[data-preset]').forEach((b) => { b.disabled = true; });
+  resetPipeline();
+  consoleEl.innerHTML = ''; t0 = performance.now();
+
+  const qtyRaw = fQty.value.trim();
+  const input = {
+    customer: fCustomer.value,
+    deviceId: fDevice.value,
+    qty: qtyRaw === '' ? null : Number(qtyRaw),
+    hour: Number(fHour.value),
+    bypass: fBypass.checked
+  };
+  const snapshot = clone(db);   // for rollback
+  const ctx = { input, device: db.devices.find((d) => d.id === input.deviceId) || null, order: null };
+  log(`New order: ${input.qty ?? '∅'} × ${ctx.device ? ctx.device.name : '(no device)'} at ${pad(input.hour)}:00 GMT`, 'info');
+
+  $('#simulator').scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+
+  let failure = null;
+  for (let i = 0; i < STAGES.length; i++) {
+    const s = STAGES[i];
+    if (myRun !== runId) return;
+    setStage(s.id, 'active');
+    narrate(s);
+    await wait(myRun);
+    if (myRun !== runId) return;
+    const res = stageLogic(s.id, ctx);
+    setStage(s.id, res.state, res.html);
+    if (res.state === 'fail') {
+      failure = res.fail;
+      STAGES.slice(i + 1).forEach((rest) => setStage(rest.id, 'skip', ''));
+      setStage(s.id, 'fail');
+      narrate(s, res.fail.text);
+      break;
+    }
+  }
+
+  const result = $('#result');
+  if (failure) {
+    db = snapshot;                     // rollback: nothing persisted
+    db.rejected += 1;
+    ui.rejected = db.rejected;
+    log('ROLLBACK · no changes saved', 'err');
+    $('#rIco').textContent = '⛔';
+    $('#rTitle').textContent = failure.title;
+    $('#rText').textContent = failure.text;
+    result.className = 'result show err';
+    renderDashboard({ rejected: true });
+  } else {
+    const o = ctx.order;
+    db.orders.push({ conf: o.Confirmation_Number__c, total: o.Total_Price__c, qty: input.qty, device: ctx.device.name, customer: input.customer || 'Customer', status: 'Pending' });
+    if (ctx.alert) db.alerts.push(ctx.alert);
+    ui = clone(db);
+    renderDashboard({ order: true, alert: !!ctx.alert });
+    $('#rIco').textContent = '🎉';
+    $('#rTitle').textContent = `Order ${o.Confirmation_Number__c} saved: ${money(o.Total_Price__c)}`;
+    $('#rText').textContent = `${ctx.device.name} stock went ${ctx.stockBefore} → ${ctx.device.stock}${ctx.alert ? `, and it is now “${ctx.device.status}”, so an alert was raised` : ''}. The dashboard refreshed only after commit.`;
+    result.className = 'result show ok';
+    $('#nStep').textContent = 'DONE';
+  }
+  fillDeviceSelect();
+  updateFormHints();
+  nextBtn.hidden = true;
+  running = false;
+  $('#runBtn').disabled = false;
+  $$('[data-preset]').forEach((b) => { b.disabled = false; });
+}
+$('#runBtn').addEventListener('click', runOrder);
+$('#resetBtn').addEventListener('click', () => {
+  runId++;                       // cancel any in-flight run
+  if (stepResolver) { const r = stepResolver; stepResolver = null; r(); }
+  running = false;
+  $('#runBtn').disabled = false;
+  $$('[data-preset]').forEach((b) => { b.disabled = false; });
+  nextBtn.hidden = true;
+  db = freshState(); ui = clone(db);
+  fillDeviceSelect(); fDevice.value = 'a01LAP'; updateFormHints();
+  resetPipeline(); resetConsole(); renderDashboard();
+  $('#nStep').textContent = 'READY'; $('#nChip').hidden = true; $('#nCode').hidden = true;
+  $('#nTitle').textContent = 'Inventory reset. Pick a scenario or press “Place order”.';
+  $('#nText').textContent = 'Each stage lights up as the order reaches it. This box explains what that stage is doing, in plain English.';
+  $('#narrator').style.removeProperty('--nc');
+});
+
+/* ═════════════════════════ ORDER OF EXECUTION ═════════════════════════ */
+const OE = [
+  { t: 'Load & system validation', lane: 'db', body: 'Salesforce loads the record and applies the new values. If the save came from the standard UI, it checks layout-required fields, field formats and maximum lengths. These are the built-in checks, not yours.', ex: 'A text field longer than its max length fails here.' },
+  { t: 'Before triggers', lane: 'trigger', body: 'Your before-save Flows and <code>before insert/update</code> triggers run. This is the cheapest place to change the record being saved, because you edit <code>Trigger.new</code> directly with no DML.', ex: '<code>OrderTrigger</code> calculates <code>Total_Price__c</code> and the confirmation number here.' },
+  { t: 'Custom validation rules', lane: 'valid', body: 'Now (after before triggers) system validation runs again and your validation rules are evaluated. Because they run after before triggers, they see values your trigger set.', ex: '<code>Business_Hours_Only</code> and <code>Device_Required</code> run here. A common misconception is that they run first.' },
+  { t: 'Duplicate rules', lane: 'valid', body: 'Matching and duplicate rules can block or flag the record.', ex: 'Not used by Device_Order__c today.' },
+  { t: 'Save (uncommitted)', lane: 'db', body: 'The record is written and gets an Id, but nothing is committed. Other users cannot see it yet, and everything can still roll back.', ex: 'From here on <code>Trigger.new</code> records have Ids.' },
+  { t: 'After triggers', lane: 'trigger', body: 'Your <code>after insert/update</code> triggers run. <code>Trigger.new</code> is read-only now, so use this step to change other records or to publish events.', ex: '<code>updateDeviceStock()</code> and <code>updateStockStatus()</code> update <code>Device__c</code> here.' },
+  { t: 'Flows & automation', lane: 'db', body: 'Assignment rules, auto-response rules, after-save record-triggered Flows, entitlement processes and roll-up summaries run. Any of them can update records again, which can fire triggers again.', ex: 'This re-entry is why recursion guards exist.' },
+  { t: 'Commit & post-commit', lane: 'lwc', body: 'The transaction commits, so all changes become visible at once. Only then does post-commit work run: emails are sent, Platform Events (published after commit, the default) are delivered and async jobs start.', ex: 'The dashboard refreshes here, so it never shows an order that later rolled back.' }
+];
+const oeEl = $('#oe');
+oeEl.innerHTML = OE.map((s, i) => `<button class="oe-step" style="--lc:var(--p-${s.lane})" data-i="${i}" aria-pressed="false"><span class="n">0${i + 1}</span><span class="t">${s.t}</span><span class="lane"></span></button>`).join('');
+function showOE(i) {
+  $$('.oe-step', oeEl).forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.i) === i)));
+  const s = OE[i];
+  $('#oeDetail').innerHTML = `<div><span class="chip ${s.lane}">${{ db: 'Platform / database', trigger: 'Apex trigger', valid: 'Validation', lwc: 'Visible to users' }[s.lane]}</span>
+    <h3 style="margin-top:10px">${i + 1}. ${s.t}</h3><p>${s.body}</p><p style="margin:0"><b>In this app:</b> ${s.ex}</p></div>
+    <div style="display:flex;gap:8px"><button class="btn sm" data-oe="${Math.max(0, i - 1)}" ${i === 0 ? 'disabled' : ''}>◂ Prev</button><button class="btn sm primary" data-oe="${Math.min(OE.length - 1, i + 1)}" ${i === OE.length - 1 ? 'disabled' : ''}>Next ▸</button></div>`;
+  $$('[data-oe]', $('#oeDetail')).forEach((b) => b.addEventListener('click', () => showOE(Number(b.dataset.oe))));
+}
+$$('.oe-step', oeEl).forEach((b) => b.addEventListener('click', () => showOE(Number(b.dataset.i))));
+showOE(1);
+
+/* ═════════════════════════ BULK LAB ═════════════════════════ */
+const bulkRange = $('#bulkRange');
+function tone(pct) { return pct >= 100 ? 'critical' : pct >= 70 ? 'warning' : 'good'; }
+const toneColor = { good: 'var(--good)', warning: 'var(--warning)', critical: 'var(--critical)' };
+function paintBulk() {
+  const n = Number(bulkRange.value);
+  $('#bulkN').textContent = n;
+  const soql = n, dml = n;
+  const soqlShown = Math.min(soql, 101);
+  const blewUp = soql > 100;
+  const soqlPct = Math.min(100, (soqlShown / 100) * 100);
+  const dmlPct = Math.min(100, ((blewUp ? 100 : dml) / 150) * 100);
+  $('#badSoql').textContent = `${soqlShown}${blewUp ? ' 💥' : ''} / 100`;
+  $('#badDml').textContent = `${blewUp ? 100 : dml} / 150`;
+  const st = tone(blewUp ? 100 : soqlPct);
+  $('#badSoqlBar').style.cssText = `width:${soqlPct}%;background:${toneColor[st]}`;
+  $('#badDmlBar').style.cssText = `width:${dmlPct}%;background:${toneColor[tone(dmlPct)]}`;
+  $('#goodSoqlBar').style.cssText = 'width:1%;background:var(--good)';
+  $('#goodDmlBar').style.cssText = 'width:.7%;background:var(--good)';
+  $('#dotsBad').innerHTML = Array.from({ length: n }, (_, i) => `<i class="${i >= 100 ? 'over' : ''}"></i>`).join('');
+  $('#dotsGood').innerHTML = '<i></i>';
+  const v = $('#badVerdict');
+  if (blewUp) {
+    v.className = 'verdict critical';
+    v.innerHTML = '<span>✕</span><span><b>Crash on record 101.</b> <code>System.LimitException: Too many SOQL queries: 101</code>. The whole batch of ' + n + ' orders fails and nothing is saved.</span>';
+  } else if (st === 'warning') {
+    v.className = 'verdict warning';
+    v.innerHTML = `<span>▲</span><span><b>Living dangerously.</b> ${n} queries used. Any other automation on this save could push it over 100.</span>`;
+  } else {
+    v.className = 'verdict good';
+    v.innerHTML = `<span>✓</span><span><b>Fine for now,</b> because ${n === 1 ? 'one order from the form' : `only ${n} orders`} is cheap. It's the import job that breaks it.</span>`;
+  }
+}
+bulkRange.addEventListener('input', paintBulk);
+paintBulk();
+
+/* ═════════════════════════ TRIGGER CONTEXTS ═════════════════════════ */
+const OPS = ['insert', 'update', 'delete', 'undelete'];
+const CTX = {
+  'before insert': { new: 'yes', old: 'no', edit: 'yes', ids: 'no', use: 'Set default values, calculate fields and reject bad data with addError(), with no DML needed.', here: 'calculateOrderTotals, validateStockAvailability, generateConfirmationNumbers' },
+  'before update': { new: 'yes', old: 'yes', edit: 'yes', ids: 'yes', use: 'Recalculate fields when something changes. Compare Trigger.oldMap with Trigger.new to see what changed.', here: 'The same three methods re-run, so editing the quantity re-prices the order.' },
+  'before delete': { new: 'no', old: 'yes', edit: 'no', ids: 'yes', use: 'Block deletes with addError(), for example “shipped orders can\'t be deleted”.', here: null },
+  'after insert': { new: 'yes', old: 'no', edit: 'ro', ids: 'yes', use: 'Create or update related records, publish events and start async work. The records now have Ids.', here: 'updateDeviceStock, sendOrderConfirmation, createAuditTrail, updateStockStatus' },
+  'after update': { new: 'yes', old: 'yes', edit: 'ro', ids: 'yes', use: 'React to changes such as a status moving to Shipped or a quantity being edited.', here: 'handleStatusChanges, adjustStockLevels (gives back stock when quantity drops), updateStockStatus' },
+  'after delete': { new: 'no', old: 'yes', edit: 'ro', ids: 'yes', use: 'Clean up related data, recalculate roll-ups and restore stock for deleted orders.', here: null },
+  'after undelete': { new: 'yes', old: 'no', edit: 'ro', ids: 'yes', use: 'Re-apply side effects when a record comes back from the Recycle Bin.', here: null }
+};
+const ctxGrid = $('#ctxGrid');
+let ctxHtml = '<div></div>' + OPS.map((o) => `<div class="h">${o}</div>`).join('');
+['before', 'after'].forEach((when) => {
+  ctxHtml += `<div class="h">${when}</div>`;
+  OPS.forEach((op) => {
+    const key = `${when} ${op}`;
+    const c = CTX[key];
+    if (!c) { ctxHtml += `<button class="ctx-cell na" disabled title="There is no before undelete trigger"><span>n/a</span></button>`; return; }
+    ctxHtml += `<button class="ctx-cell" data-ctx="${key}" aria-pressed="false"><span>${key}</span>${c.here ? '<span class="used">● used here</span>' : ''}</button>`;
+  });
+});
+ctxGrid.innerHTML = ctxHtml;
+const factLabel = { yes: '<span class="yes">✓ Yes</span>', no: '<span class="no">✕ No</span>', ro: '<span class="ro">▲ Read-only</span>' };
+function showCtx(key) {
+  $$('.ctx-cell[data-ctx]', ctxGrid).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.ctx === key)));
+  const c = CTX[key];
+  $('#ctxDetail').innerHTML = `<span class="chip trigger">Trigger context</span><h3 style="margin-top:10px"><code style="font-size:.9em">${key}</code></h3>
+    <p>${c.use}</p>
+    <div class="facts">
+      <div class="fact"><div class="fl">Trigger.new available</div><div class="fv">${factLabel[c.new]}</div></div>
+      <div class="fact"><div class="fl">Trigger.old / oldMap</div><div class="fv">${factLabel[c.old]}</div></div>
+      <div class="fact"><div class="fl">Edit fields directly</div><div class="fv">${factLabel[c.edit]}</div></div>
+      <div class="fact"><div class="fl">Record Ids exist</div><div class="fv">${factLabel[c.ids]}</div></div>
+    </div>
+    <div class="callout" style="margin-top:0"><b>In this project:</b> ${c.here ? `<code style="white-space:normal">${c.here}</code>` : 'Not used yet. Could you think of a use for it in the order workflow?'}</div>`;
+}
+$$('.ctx-cell[data-ctx]', ctxGrid).forEach((b) => b.addEventListener('click', () => showCtx(b.dataset.ctx)));
+showCtx('after insert');
+
+/* ═════════════════════════ QUIZ ═════════════════════════ */
+const QUIZ = [
+  { q: 'A validation rule\'s formula returns TRUE. What happens?', a: ['The record saves normally', 'The save is blocked and the error message is shown', 'A warning shows but the record still saves', 'The trigger is skipped'], c: 1,
+    e: 'The formula describes the <b>error</b> condition. TRUE means “this record is invalid”, so Salesforce blocks the save and shows your message.' },
+  { q: 'In Salesforce\'s order of execution, which runs first?', a: ['Custom validation rules', 'Before triggers', 'After triggers', 'They run at the same time'], c: 1,
+    e: 'Before triggers run first, then custom validation rules. That\'s why <code>validateStockAvailability()</code> in <code>OrderTrigger</code> can reject an oversell before <code>Stock_Availability_Check</code> runs.' },
+  { q: 'The LWC form already checks that quantity ≥ 1. Why keep a validation rule too?', a: ['It makes the page faster', 'Records can also arrive via API, Data Loader, Flows or Apex, which bypass the form', 'LWC checks don\'t work on mobile', 'Validation rules are required for triggers to fire'], c: 1,
+    e: 'Client-side checks only protect one screen. Validation rules run on <b>every</b> save, whatever its source. Try the “API with no device” scenario.' },
+  { q: 'Where should you calculate Total_Price__c on the order itself?', a: ['After insert trigger, then update the record', 'Before insert trigger, by setting the field on Trigger.new', 'In a validation rule', 'In the LWC only'], c: 1,
+    e: 'In a before trigger you can change <code>Trigger.new</code> directly and Salesforce saves it, with no extra DML. In an after trigger the records are read-only.' },
+  { q: 'Why does updateDeviceStock() run in an AFTER trigger?', a: ['Before triggers can\'t read numbers', 'It changes a different object (Device__c), and the order should be saved first', 'After triggers ignore governor limits', 'It has to run before validation rules'], c: 1,
+    e: 'Use after triggers to change <b>other</b> records. By then the order has passed every check and has an Id, so you only deduct stock for orders that really saved.' },
+  { q: 'A Data Loader job inserts 200 orders. The trigger runs one SOQL query per order. What happens?', a: ['It works, just slowly', 'Salesforce splits it into 200 transactions', 'It throws “Too many SOQL queries: 101” and the whole batch fails', 'Only the first 100 orders save'], c: 2,
+    e: 'The limit is 100 SOQL queries per synchronous transaction. Query 101 throws an uncatchable <code>LimitException</code>, which rolls back the whole batch.' },
+  { q: 'Stock is 9 and Minimum_Stock_Level__c is 6. Someone orders 3. What is Stock_Status__c?', a: ['In Stock', 'Low Stock', 'Out of Stock', 'It doesn\'t change'], c: 1,
+    e: '9 − 3 = 6, and the rule is <code>stock &lt;= minimum</code> → “Low Stock”. Boundary values like this are exactly what your tests should cover.' },
+  { q: 'Why should the dashboard refresh from a Platform Event rather than straight from the trigger?', a: ['Triggers can\'t call JavaScript, and events are delivered after commit, so the data is final', 'Platform Events are faster than SOQL', 'LWCs can\'t use @wire', 'It avoids writing tests'], c: 0,
+    e: 'Server code can\'t reach into a user\'s browser. Platform Events (published after commit by default) only arrive once the data is permanent, so the dashboard never shows an order that later rolled back.' }
+];
+let qi = 0;
+let answers = new Array(QUIZ.length).fill(null);
+const qCard = $('#qCard');
+const best = () => store.get('owe-best', 0);
+function paintScore() {
+  const right = answers.filter((a, i) => a === QUIZ[i].c).length;
+  $('#scoreVal').textContent = `${right}/${QUIZ.length}`;
+  $('#scoreArc').style.strokeDashoffset = String(377 - (377 * right) / QUIZ.length);
+  const answered = answers.filter((a) => a !== null).length;
+  $('#scoreMsg').textContent = answered < QUIZ.length
+    ? `${answered} of ${QUIZ.length} answered.`
+    : right === QUIZ.length ? '🏆 Perfect! You\'re ready to build Phase 4.1.'
+    : right >= 6 ? '🎯 Great work. Review the explanations you missed.'
+    : '📚 Run a few more simulator scenarios, then try again.';
+  if (answered === QUIZ.length && right > best()) store.set('owe-best', right);
+  $('#bestScore').textContent = best() ? `Best score: ${best()}/${QUIZ.length}` : '';
+}
+function renderQ() {
+  const item = QUIZ[qi];
+  const done = answers[qi] !== null;
+  qCard.innerHTML = `
+    <div class="q-progress">${QUIZ.map((x, i) => `<i class="${answers[i] === null ? (i === qi ? 'done' : '') : answers[i] === QUIZ[i].c ? 'right' : 'wrong'}"></i>`).join('')}</div>
+    <div class="q-num">QUESTION ${qi + 1} OF ${QUIZ.length}</div>
+    <div class="q-text">${item.q}</div>
+    <div class="q-opts">${item.a.map((opt, i) => {
+      let cls = '';
+      if (done) { if (i === item.c) cls = 'right'; else if (i === answers[qi]) cls = 'wrong'; }
+      return `<button class="q-opt ${cls}" data-a="${i}" ${done ? 'disabled' : ''}><span class="k">${'ABCD'[i]}</span><span>${opt}</span></button>`;
+    }).join('')}</div>
+    <div class="q-explain ${done ? 'show' : ''}">${done ? (answers[qi] === item.c ? '<b class="yes">✓ Correct.</b> ' : '<b class="no">✕ Not quite.</b> ') + item.e : ''}</div>
+    <div class="q-foot">
+      <button class="btn sm" id="qPrev" ${qi === 0 ? 'disabled' : ''}>◂ Back</button>
+      ${qi === QUIZ.length - 1 && answers.every((a) => a !== null)
+        ? '<button class="btn sm" id="qRestart">↺ Try again</button>'
+        : `<button class="btn sm primary" id="qNext" ${!done ? 'disabled' : ''}>Next ▸</button>`}
+    </div>`;
+  $$('.q-opt', qCard).forEach((b) => b.addEventListener('click', () => { answers[qi] = Number(b.dataset.a); renderQ(); paintScore(); }));
+  const prev = $('#qPrev'); if (prev) prev.addEventListener('click', () => { qi -= 1; renderQ(); });
+  const next = $('#qNext'); if (next) next.addEventListener('click', () => {
+    const unanswered = answers.findIndex((a) => a === null);
+    qi = qi < QUIZ.length - 1 ? qi + 1 : Math.max(0, unanswered);
+    renderQ();
+  });
+  const again = $('#qRestart'); if (again) again.addEventListener('click', () => { answers = new Array(QUIZ.length).fill(null); qi = 0; renderQ(); paintScore(); });
+}
+renderQ();
+paintScore();
+
+})();
+</script>
+</body>
+</html>
