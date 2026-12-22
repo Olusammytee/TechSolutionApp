@@ -9,19 +9,17 @@
 /* ───────────────────────── Tokens ───────────────────────── */
 :root {
   color-scheme: dark;
-  --bg: #0a0c11;
-  --bg-glow-1: rgba(99, 102, 241, .18);
-  --bg-glow-2: rgba(34, 211, 238, .10);
-  --surface: #11141b;
-  --surface-2: #161a23;
-  --surface-3: #1d222d;
+  --bg: #0c0e12;
+  --surface: #14171d;
+  --surface-2: #1a1e26;
+  --surface-3: #242934;
   --border: rgba(255, 255, 255, .08);
   --border-strong: rgba(255, 255, 255, .14);
   --text: #eef0f5;
   --text-2: #b4bccb;
   --muted: #8a93a4;
-  --accent: #818cf8;
-  --accent-strong: #6366f1;
+  --accent: #8f9bff;
+  --accent-strong: #5159e0;
   --accent-ink: #ffffff;
   --accent-soft: rgba(129, 140, 248, .14);
   --code-bg: #0d1016;
@@ -41,20 +39,18 @@
   --warning-text: #fab219;
   --critical-text: #f06a6a;
 
-  --radius: 16px;
+  --radius: 14px;
   --radius-sm: 10px;
-  --shadow: 0 1px 0 rgba(255,255,255,.04) inset, 0 20px 40px -24px rgba(0,0,0,.6);
+  --shadow: none;
   --font: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
 
-  --t-kw: #c4b5fd; --t-str: #86efac; --t-num: #fdba74; --t-com: #6b7385;
+  --t-kw: #c4b5fd; --t-str: #86efac; --t-num: #fdba74; --t-com: #8791a5;
   --t-type: #7dd3fc; --t-field: #f9a8d4; --t-dec: #fcd34d; --t-tag: #93c5fd;
 }
 :root[data-theme="light"] {
   color-scheme: light;
   --bg: #f6f7fb;
-  --bg-glow-1: rgba(99, 102, 241, .12);
-  --bg-glow-2: rgba(14, 165, 233, .08);
   --surface: #ffffff;
   --surface-2: #f7f8fc;
   --surface-3: #eef0f6;
@@ -75,21 +71,18 @@
   --good-text: #006300;
   --warning-text: #8a5a00;
   --critical-text: #b42323;
-  --shadow: 0 1px 2px rgba(15,23,42,.04), 0 16px 32px -24px rgba(15,23,42,.25);
+  --shadow: 0 1px 2px rgba(15,23,42,.05);
 }
 
 /* ───────────────────────── Base ───────────────────────── */
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
-html { scroll-behavior: smooth; scroll-padding-top: 84px; }
+html { scroll-behavior: smooth; scroll-padding-top: 64px; }
 body {
   margin: 0; font-family: var(--font); color: var(--text); background: var(--bg);
   line-height: 1.6; -webkit-font-smoothing: antialiased; font-size: 16px;
-  background-image:
-    radial-gradient(900px 500px at 10% -10%, var(--bg-glow-1), transparent 60%),
-    radial-gradient(800px 500px at 100% 0%, var(--bg-glow-2), transparent 60%);
-  background-attachment: fixed;
 }
+.i { width: 1.15em; height: 1.15em; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; vertical-align: -.2em; }
 a { color: var(--accent); text-decoration: none; }
 a:hover { text-decoration: underline; }
 code, pre, kbd { font-family: var(--mono); }
@@ -99,7 +92,8 @@ code, pre, kbd { font-family: var(--mono); }
   overflow-wrap: anywhere;
 }
 h1, h2, h3, h4 { line-height: 1.2; margin: 0; letter-spacing: -.02em; }
-p { margin: 0 0 .9em; color: var(--text-2); }
+h1, h2, h3 { text-wrap: balance; }
+p { margin: 0 0 .9em; color: var(--text-2); text-wrap: pretty; }
 button { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
 .wrap { max-width: 1240px; margin: 0 auto; padding: 0 24px; }
@@ -117,8 +111,7 @@ button { font: inherit; color: inherit; }
 .brand:hover { text-decoration: none; }
 .brand-mark {
   width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center;
-  background: linear-gradient(135deg, var(--accent-strong), #06b6d4); color: #fff; font-size: 15px;
-  box-shadow: 0 6px 18px -6px rgba(99,102,241,.7);
+  background: var(--accent-strong); color: #fff; font-size: 15px;
 }
 .nav-links { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; flex: 1; }
 .nav-links::-webkit-scrollbar { display: none; }
@@ -133,20 +126,20 @@ button { font: inherit; color: inherit; }
 .nav-right { display: flex; align-items: center; gap: 10px; }
 .progress-pill { font-size: 13px; color: var(--muted); white-space: nowrap; display: flex; align-items: center; gap: 8px; }
 .progress-track { width: 64px; height: 6px; border-radius: 99px; background: var(--surface-3); overflow: hidden; }
-.progress-fill { height: 100%; width: 0; background: linear-gradient(90deg, var(--accent-strong), #06b6d4); transition: width .5s ease; }
+.progress-fill { height: 100%; width: 0; background: var(--accent); transition: width .5s ease; }
 .icon-btn {
   width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--border);
-  background: var(--surface); display: grid; place-items: center; cursor: pointer;
+  background: var(--surface); display: grid; place-items: center; cursor: pointer; flex: none;
 }
+.icon-btn.wide { width: auto; padding: 0 12px; grid-auto-flow: column; gap: 7px; font-size: 14px; font-weight: 600; }
 .icon-btn:hover { border-color: var(--border-strong); }
 
 /* ───────────────────────── Sections ───────────────────────── */
-section { padding: 88px 0 24px; }
+section { padding: 72px 0 32px; }
 .eyebrow {
-  display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600;
-  letter-spacing: .12em; text-transform: uppercase; color: var(--accent); margin-bottom: 12px;
+  display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600;
+  color: var(--accent); margin-bottom: 10px;
 }
-.eyebrow::before { content: ""; width: 18px; height: 2px; border-radius: 2px; background: currentColor; }
 .section-title { font-size: clamp(28px, 3.4vw, 40px); font-weight: 750; margin-bottom: 12px; }
 .section-lede { font-size: 18px; max-width: 760px; color: var(--text-2); margin-bottom: 36px; }
 .card {
@@ -174,58 +167,52 @@ section { padding: 88px 0 24px; }
 .btn:active { transform: translateY(1px); }
 .btn:disabled { opacity: .45; cursor: not-allowed; }
 .btn.primary {
-  background: linear-gradient(135deg, var(--accent-strong), #4f46e5 40%, #0891b2);
-  border-color: transparent; color: #fff; box-shadow: 0 10px 24px -12px rgba(99,102,241,.8);
+  background: var(--accent-strong); border-color: transparent; color: #fff;
 }
-.btn.primary:hover { box-shadow: 0 12px 30px -10px rgba(99,102,241,.95); }
+.btn.primary:hover { background: color-mix(in srgb, var(--accent-strong) 86%, #fff); }
 .btn.ghost { background: transparent; }
 .btn.sm { padding: 7px 12px; font-size: 13.5px; border-radius: 10px; }
 
 /* ───────────────────────── Hero ───────────────────────── */
-.hero { padding: 72px 0 32px; }
-.hero-grid { display: grid; grid-template-columns: 1.15fr .85fr; gap: 48px; align-items: center; }
-.hero h1 { font-size: clamp(38px, 5.4vw, 64px); font-weight: 800; letter-spacing: -.035em; margin-bottom: 18px; }
-.gradient-text {
-  background: linear-gradient(100deg, var(--text) 10%, var(--accent) 50%, #22d3ee 90%);
-  -webkit-background-clip: text; background-clip: text; color: transparent;
-}
-.hero p.lede { font-size: 19px; max-width: 600px; }
+.hero { padding: 72px 0 40px; }
+.hero-grid { display: grid; grid-template-columns: 1.1fr .9fr; gap: 64px; align-items: center; }
+.hero h1 { font-size: clamp(36px, 4.6vw, 56px); font-weight: 780; letter-spacing: -.035em; line-height: 1.08; margin-bottom: 18px; }
+.hero p.lede { font-size: 19px; max-width: 560px; }
 .hero-cta { display: flex; gap: 12px; flex-wrap: wrap; margin: 26px 0 22px; }
-.hero-meta { display: flex; gap: 18px; flex-wrap: wrap; color: var(--muted); font-size: 14px; }
+.hero-meta { display: flex; gap: 8px 18px; flex-wrap: wrap; color: var(--muted); font-size: 14px; }
 .hero-meta span { display: inline-flex; gap: 6px; align-items: center; }
-.pillar-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.relay { overflow: hidden; display: grid; grid-auto-rows: 1fr; }
 .pillar {
-  position: relative; padding: 20px; border-radius: var(--radius); cursor: pointer; text-align: left;
-  background: var(--surface); border: 1px solid var(--border); overflow: hidden;
-  transition: transform .2s ease, border-color .2s ease;
+  display: grid; grid-template-columns: 46px 1fr 20px; gap: 16px; align-items: center; width: 100%; padding: 20px 22px;
+  border: 0; background: transparent; cursor: pointer; text-align: left; position: relative; transition: background .2s ease;
 }
-.pillar::after {
-  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
-  background: radial-gradient(260px 120px at 0% 0%, color-mix(in srgb, var(--pc) 22%, transparent), transparent 70%);
-}
-.pillar:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--pc) 55%, transparent); }
-.pillar .num { font-family: var(--mono); font-size: 12px; color: var(--muted); }
-.pillar .ico { font-size: 26px; margin: 8px 0 6px; display: block; }
-.pillar h3 { font-size: 17px; margin-bottom: 6px; }
-.pillar p { font-size: 14px; margin: 0; }
+.pillar + .pillar { border-top: 1px solid var(--border); }
+.pillar:hover { background: var(--surface-2); }
+.pillar:focus-visible { outline-offset: -3px; }
+.pillar .ico { width: 46px; height: 46px; border-radius: 12px; display: grid; place-items: center; font-size: 20px; color: var(--pc); background: color-mix(in srgb, var(--pc) 15%, transparent); position: relative; z-index: 1; }
+.pillar:not(:last-child)::after { content: ""; position: absolute; z-index: 1; left: 44px; top: calc(50% + 23px); height: calc(100% - 45px); width: 2px; background: var(--border-strong); }
+.pillar .h { display: block; font-size: 17px; letter-spacing: -.015em; }
+.pillar .d { font-size: 14.5px; color: var(--text-2); }
+.pillar .go { color: var(--muted); transition: transform .2s ease; }
+.pillar:hover .go { transform: translateX(3px); color: var(--text); }
 .pillar.valid { --pc: var(--p-valid); } .pillar.trigger { --pc: var(--p-trigger); }
 .pillar.stock { --pc: var(--p-stock); } .pillar.lwc { --pc: var(--p-lwc); }
-.pillar .bar { position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--pc); }
 
 /* ───────────────────────── Analogy ───────────────────────── */
 .analogy { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; position: relative; }
 .an-step { padding: 18px 16px; position: relative; }
-.an-step .emoji { font-size: 28px; }
-.an-step h4 { font-size: 15px; margin: 8px 0 4px; }
+.an-step .emoji { font-size: 22px; color: var(--accent); line-height: 1; }
+.an-step h4 { font-size: 15px; margin: 12px 0 6px; }
 .an-step .maps { font-size: 12.5px; color: var(--muted); margin-bottom: 8px; }
 .an-step p { font-size: 13.5px; margin: 0; }
 .an-step .arrow { position: absolute; right: -11px; top: 32px; color: var(--muted); z-index: 2; font-size: 14px; }
 
 /* ───────────────────────── Simulator ───────────────────────── */
-.sim { display: grid; grid-template-columns: 300px minmax(0, 1fr) 340px; gap: 18px; align-items: start; }
+.sim, .col-pipe { scroll-margin-top: 80px; }
+.sim { display: grid; grid-template-columns: 290px minmax(0, 1fr) 350px; gap: 18px; align-items: start; }
 .panel { padding: 20px; }
 .panel h3 { font-size: 15px; display: flex; align-items: center; gap: 8px; margin-bottom: 14px; }
-.panel h3 .sub { font-weight: 500; color: var(--muted); font-size: 12.5px; margin-left: auto; }
+.panel h3 .sub { font-weight: 500; color: var(--muted); font-size: 12.5px; margin-left: auto; white-space: nowrap; letter-spacing: 0; }
 .field { margin-bottom: 14px; }
 .field label { display: block; font-size: 12.5px; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
 .input, .select {
@@ -236,11 +223,21 @@ section { padding: 88px 0 24px; }
 .qty-row { display: flex; gap: 8px; }
 .qty-row .input { text-align: center; font-variant-numeric: tabular-nums; }
 .qty-row .btn { padding: 0 14px; }
-.range { width: 100%; accent-color: var(--accent); }
+.range { width: 100%; appearance: none; -webkit-appearance: none; height: 20px; margin: 0; background: transparent; cursor: pointer; }
+.range::-webkit-slider-runnable-track { height: 6px; border-radius: 99px; background: var(--surface-3); box-shadow: inset 0 0 0 1px var(--border); }
+.range::-moz-range-track { height: 6px; border-radius: 99px; background: var(--surface-3); }
+.range::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; margin-top: -7px; border-radius: 50%; background: var(--accent); border: 3px solid var(--surface); box-shadow: 0 0 0 1px var(--accent); }
+.range::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: var(--accent); border: 3px solid var(--surface); box-shadow: 0 0 0 1px var(--accent); }
 .hour-readout { display: flex; justify-content: space-between; font-size: 13px; color: var(--text-2); margin-top: 2px; }
 .hour-readout .warn { color: var(--warning-text); font-weight: 600; }
 .toggle { display: flex; gap: 10px; align-items: flex-start; font-size: 13.5px; color: var(--text-2); cursor: pointer; margin-bottom: 10px; }
-.toggle input { margin-top: 3px; accent-color: var(--accent); width: 16px; height: 16px; flex: none; }
+.toggle input {
+  appearance: none; -webkit-appearance: none; margin: 1px 0 0; width: 34px; height: 20px; flex: none; border-radius: 99px; cursor: pointer;
+  background: var(--surface-3); border: 1px solid var(--border-strong); position: relative; transition: background .2s;
+}
+.toggle input::after { content: ""; position: absolute; left: 2px; top: 2px; width: 14px; height: 14px; border-radius: 50%; background: var(--muted); transition: transform .2s, background .2s; }
+.toggle input:checked { background: var(--accent-strong); border-color: transparent; }
+.toggle input:checked::after { transform: translateX(14px); background: #fff; }
 .price-line { display: flex; justify-content: space-between; font-size: 13.5px; color: var(--muted); padding: 10px 0; border-top: 1px dashed var(--border-strong); margin-top: 4px; }
 .price-line b { color: var(--text); font-variant-numeric: tabular-nums; }
 .sim-actions { display: grid; gap: 8px; margin-top: 6px; }
@@ -250,54 +247,53 @@ section { padding: 88px 0 24px; }
   font-size: 12.5px; color: var(--muted); font-weight: 600;
 }
 .speed button[aria-pressed="true"] { background: var(--surface); color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,.2); }
-.presets { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+.presets { display: grid; gap: 2px; margin: 0 -8px 16px; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
 .preset {
-  border: 1px solid var(--border-strong); background: var(--surface-2); border-radius: 999px;
-  padding: 6px 12px; font-size: 13px; cursor: pointer; color: var(--text-2);
+  border: 0; background: transparent; border-radius: 9px; padding: 7px 8px; font-size: 14px; cursor: pointer; color: var(--text-2);
+  display: flex; align-items: center; gap: 10px; text-align: left;
 }
-.preset:hover { border-color: var(--accent); color: var(--text); }
+.preset .i { color: var(--muted); }
+.preset:hover:not(:disabled) { background: var(--surface-2); color: var(--text); }
+.preset[aria-pressed="true"] { background: var(--accent-soft); color: var(--text); font-weight: 600; }
+.preset[aria-pressed="true"] .i { color: var(--accent); }
+.preset:disabled { cursor: not-allowed; }
 
 .narrator {
-  padding: 18px 20px; margin-bottom: 14px; position: relative; overflow: hidden;
+  padding: 18px 20px; margin-bottom: 14px; position: relative; min-height: 212px; display: flex; flex-direction: column;
+  background: color-mix(in srgb, var(--nc, var(--accent)) 7%, var(--surface));
   border-color: color-mix(in srgb, var(--nc, var(--accent)) 45%, var(--border));
-}
-.narrator::before {
-  content: ""; position: absolute; inset: 0; pointer-events: none;
-  background: linear-gradient(110deg, color-mix(in srgb, var(--nc, var(--accent)) 14%, transparent), transparent 55%);
 }
 .narrator .n-top { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; position: relative; }
 .narrator .n-step { font-family: var(--mono); font-size: 12px; color: var(--muted); }
 .narrator h4 { font-size: 18px; position: relative; margin-bottom: 4px; }
 .narrator p { position: relative; margin: 0; font-size: 14.5px; }
-.narrator .n-code { position: relative; margin-top: 10px; font-family: var(--mono); font-size: 12.5px; color: var(--text-2); background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; overflow-x: auto; white-space: nowrap; }
-.narrator .n-actions { position: relative; display: flex; gap: 8px; margin-top: 12px; }
+.narrator .n-code { position: relative; margin-top: 10px; font-family: var(--mono); font-size: 12.5px; color: var(--text-2); background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; overflow-wrap: anywhere; }
+.narrator .n-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 12px; }
 
-.pipeline { list-style: none; margin: 0; padding: 0; position: relative; }
-.pipeline::before {
-  content: ""; position: absolute; left: 19px; top: 18px; bottom: 18px; width: 2px; background: var(--border-strong);
-}
-.pipeline .rail-fill {
-  position: absolute; left: 19px; top: 18px; width: 2px; height: 0; z-index: 1;
-  background: linear-gradient(var(--accent), #22d3ee); transition: height .45s ease;
-}
-.stage { position: relative; display: grid; grid-template-columns: 40px 1fr; gap: 12px; padding: 4px 0; }
+.pipeline { list-style: none; margin: 0; padding: 0; }
+.stage { position: relative; display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 12px; padding: 3px 0; }
+.stage:not(:last-child)::before { content: ""; position: absolute; left: 16px; top: 41px; bottom: -7px; width: 2px; background: var(--border-strong); transition: background .3s; }
+.stage[data-state="pass"]::before, .stage[data-state="bypass"]::before { background: var(--good); }
 .stage-dot {
-  position: relative; z-index: 2; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center;
+  width: 34px; height: 34px; margin-top: 4px; border-radius: 10px; display: grid; place-items: center;
   font-family: var(--mono); font-size: 13px; font-weight: 700; color: var(--muted);
-  background: var(--surface); border: 1px solid var(--border-strong); transition: all .3s ease;
+  background: var(--surface); border: 1px solid var(--border-strong);
 }
-.stage-body {
-  padding: 11px 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface);
-  transition: border-color .3s, background .3s, opacity .3s;
-}
-.stage-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.stage-title { font-weight: 650; font-size: 14.5px; }
-.stage-status { margin-left: auto; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; gap: 5px; color: var(--muted); }
-.stage-sub { font-size: 13px; color: var(--muted); margin-top: 2px; }
-.stage-detail { font-size: 13px; color: var(--text-2); margin-top: 0; max-height: 0; overflow: hidden; transition: max-height .4s ease, margin .3s; }
-.stage-detail.open { max-height: 320px; margin-top: 8px; }
+.stage-body { border-radius: 11px; border: 1px solid var(--border); background: var(--surface); }
+.stage-head { display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px 12px; min-height: 42px; border: 0; background: transparent; cursor: pointer; text-align: left; border-radius: 11px; }
+.stage-head:hover .stage-title { text-decoration: underline; text-underline-offset: 3px; }
+.stage-title { font-weight: 650; font-size: 14.5px; line-height: 1.3; }
+.stage-head > .i { color: var(--muted); font-size: 13px; transition: transform .2s; }
+.stage.open .stage-head > .i { transform: rotate(90deg); }
+.stage-status { margin-left: auto; font-size: 12px; font-weight: 600; white-space: nowrap; color: var(--muted); }
+.stage-more { display: none; padding: 0 12px 12px; }
+.stage.open .stage-more { display: block; }
+.stage-sub { font-size: 13px; color: var(--muted); }
+.stage-detail { font-size: 13px; color: var(--text-2); }
+.stage-detail:not(:empty) { margin-top: 8px; }
 .stage-detail ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
 .stage-detail li { display: flex; gap: 8px; align-items: baseline; }
+.stage-detail li > span:last-child { min-width: 0; }
 .stage-detail code { font-size: 12px; }
 .stage[data-state="active"] .stage-dot { color: #fff; background: var(--accent-strong); border-color: transparent; box-shadow: 0 0 0 6px var(--accent-soft); animation: pulse 1.4s ease-in-out infinite; }
 .stage[data-state="active"] .stage-body { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 6%, var(--surface)); }
@@ -313,7 +309,7 @@ section { padding: 88px 0 24px; }
 
 .result {
   margin-top: 14px; padding: 14px 16px; border-radius: 12px; display: none; gap: 12px; align-items: flex-start;
-  border: 1px solid var(--border-strong); background: var(--surface);
+  border: 1px solid var(--border-strong); background: var(--surface); scroll-margin-bottom: 24px;
 }
 .result.show { display: flex; animation: rise .35s ease; }
 .result.ok { border-color: color-mix(in srgb, var(--good) 55%, transparent); background: color-mix(in srgb, var(--good) 9%, var(--surface)); }
@@ -326,13 +322,13 @@ section { padding: 88px 0 24px; }
 /* Dashboard */
 .dash { display: grid; gap: 14px; }
 .kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.kpi { padding: 12px 14px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border); }
+.kpi { padding: 9px 12px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border); }
 .kpi .k-label { font-size: 12px; color: var(--muted); font-weight: 600; }
-.kpi .k-val { font-size: 22px; font-weight: 750; font-variant-numeric: tabular-nums; letter-spacing: -.02em; transition: color .4s; }
+.kpi .k-val { font-size: 20px; line-height: 1.35; font-weight: 750; font-variant-numeric: tabular-nums; letter-spacing: -.02em; transition: color .4s; }
 .kpi.flash .k-val { color: var(--accent); }
 .inv { display: grid; gap: 12px; }
 .inv-row { display: grid; grid-template-columns: 24px 1fr auto; gap: 4px 10px; align-items: center; }
-.inv-row .i-ico { font-size: 18px; grid-row: span 2; }
+.inv-row .i-ico { font-size: 18px; grid-row: span 2; color: var(--muted); }
 .inv-row .meter { grid-column: 2 / 4; }
 .inv-row .i-name { font-size: 13.5px; font-weight: 600; }
 .inv-row .i-qty { font-size: 13px; color: var(--text-2); font-variant-numeric: tabular-nums; text-align: right; }
@@ -350,16 +346,29 @@ section { padding: 88px 0 24px; }
 .feed .f-no { font-family: var(--mono); font-size: 12px; color: var(--text); }
 .feed .f-amt { font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; }
 .feed .f-meta { color: var(--muted); font-size: 12.5px; }
+.feed-actions { grid-column: 1 / -1; display: flex; gap: 6px; margin-top: 6px; }
+.feed-actions .btn { padding: 4px 10px; font-size: 12.5px; border-radius: 8px; }
+.feed-note { font-size: 13px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border-strong); background: var(--surface-2); color: var(--text-2); margin-bottom: 10px; }
+.feed-note.err { border-color: color-mix(in srgb, var(--critical) 55%, transparent); }
+.feed-note.warn { border-color: color-mix(in srgb, var(--warning) 55%, transparent); }
+.link { border: 0; background: none; padding: 0; color: var(--accent); font: inherit; font-weight: 600; cursor: pointer; text-align: left; }
+.link:hover { text-decoration: underline; }
+.side-tabs { display: flex; gap: 2px; margin: -6px -6px 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+.side-tab { flex: 1; border: 0; background: transparent; border-radius: 9px; padding: 7px 4px; font-size: 13.5px; font-weight: 600; color: var(--muted); cursor: pointer; white-space: nowrap; }
+.side-tab:hover { color: var(--text); }
+.side-tab[aria-selected="true"] { background: var(--surface-3); color: var(--text); }
+.side-tab .ct { font-variant-numeric: tabular-nums; }
+.side-panel { min-height: 260px; }
 .empty { font-size: 13px; color: var(--muted); padding: 10px 0; }
 .alerts { display: grid; gap: 8px; }
 .alert { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 10px; font-size: 13px; border: 1px solid color-mix(in srgb, var(--warning) 55%, transparent); background: color-mix(in srgb, var(--warning) 10%, var(--surface)); animation: rise .4s ease; }
 .alert.crit { border-color: color-mix(in srgb, var(--critical) 55%, transparent); background: color-mix(in srgb, var(--critical) 10%, var(--surface)); }
 .console {
   font-family: var(--mono); font-size: 12px; line-height: 1.55; background: var(--code-bg); color: #c9d1e0;
-  border-radius: 12px; padding: 12px; height: 230px; overflow-y: auto; border: 1px solid var(--border);
+  border-radius: 12px; padding: 12px; height: 260px; overflow-y: auto; border: 1px solid var(--border);
 }
 .console .ln { display: flex; gap: 8px; white-space: pre-wrap; word-break: break-word; }
-.console .ts { color: #5d6678; flex: none; }
+.console .ts { color: #8a93a4; flex: none; white-space: pre; }
 .console .lv-ok { color: #6ee7a8; } .console .lv-warn { color: #fcd34d; } .console .lv-err { color: #fca5a5; } .console .lv-info { color: #93c5fd; } .console .lv-dim { color: #8a93a4; }
 
 /* ───────────────────────── Deep dive ───────────────────────── */
@@ -374,7 +383,7 @@ section { padding: 88px 0 24px; }
 .tabpanel.active { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 18px; animation: rise .35s ease; }
 .dd-text { padding: 26px; }
 .dd-text h3 { font-size: 22px; margin-bottom: 10px; }
-.dd-text h4 { font-size: 13px; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); margin: 22px 0 10px; }
+.dd-text h4 { font-size: 15px; letter-spacing: -.01em; margin: 24px 0 10px; }
 .dd-text ul { margin: 0; padding-left: 0; list-style: none; display: grid; gap: 9px; }
 .dd-text li { display: grid; grid-template-columns: 22px 1fr; color: var(--text-2); font-size: 14.5px; }
 .dd-text li::before { content: "→"; color: var(--tc, var(--accent)); font-weight: 700; }
@@ -383,10 +392,14 @@ section { padding: 88px 0 24px; }
 .callout.warn { border-color: color-mix(in srgb, var(--warning) 50%, transparent); }
 .files { display: flex; flex-wrap: wrap; gap: 6px; }
 .files code { font-size: 12px; }
-.code-card { overflow: hidden; display: flex; flex-direction: column; background: var(--code-bg); border-color: rgba(255,255,255,.08); }
-.code-tabs { display: flex; align-items: center; gap: 4px; padding: 10px 10px 0; border-bottom: 1px solid rgba(255,255,255,.06); overflow-x: auto; }
-.code-tab { border: 0; background: transparent; color: #8a93a4; padding: 8px 12px; border-radius: 8px 8px 0 0; cursor: pointer; font-family: var(--mono); font-size: 12.5px; white-space: nowrap; }
-.code-tab[aria-selected="true"] { color: #eef0f5; background: rgba(255,255,255,.06); }
+.code-card { align-self: start; position: sticky; top: 84px; overflow: hidden; display: flex; flex-direction: column; background: var(--code-bg); border-color: rgba(255,255,255,.08); }
+.code-tabs { display: flex; align-items: center; gap: 4px; padding: 10px 10px 0; flex-wrap: wrap; }
+.code-tab { border: 0; background: transparent; color: #8a93a4; padding: 8px 12px; border-radius: 8px; cursor: pointer; font-size: 13.5px; font-weight: 600; white-space: nowrap; }
+.code-tab[aria-pressed="true"] { color: #eef0f5; background: rgba(255,255,255,.1); }
+.code-cap { display: flex; align-items: center; gap: 10px; padding: 10px 12px 10px 20px; border-bottom: 1px solid rgba(255,255,255,.09); font-size: 12.5px; color: #a3acbd; }
+.code-cap .path { font-family: var(--mono); overflow-wrap: anywhere; min-width: 0; }
+.src { font-weight: 650; white-space: nowrap; padding: 2px 8px; border-radius: 6px; background: rgba(110,231,168,.14); color: #86e8b4; }
+.src.pattern { background: rgba(252,211,77,.14); color: #f5d469; }
 .copy { margin-left: auto; border: 1px solid rgba(255,255,255,.12); background: transparent; color: #b4bccb; border-radius: 8px; padding: 5px 10px; cursor: pointer; font-size: 12px; flex: none; }
 .copy:hover { color: #fff; border-color: rgba(255,255,255,.3); }
 pre.code { margin: 0; padding: 18px 20px; overflow: auto; font-size: 13px; line-height: 1.65; color: #d7dce6; max-height: 560px; tab-size: 4; }
@@ -398,7 +411,7 @@ pre.code { margin: 0; padding: 18px 20px; overflow: auto; font-size: 13px; line-
 .oe { display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px; margin-bottom: 16px; }
 .oe-step {
   border: 1px solid var(--border-strong); background: var(--surface); border-radius: 12px; padding: 12px 10px;
-  cursor: pointer; text-align: left; position: relative; min-height: 98px; transition: border-color .2s, transform .2s;
+  cursor: pointer; text-align: left; position: relative; min-height: 98px; display: flex; flex-direction: column; justify-content: flex-start; transition: border-color .2s, transform .2s;
 }
 .oe-step:hover { transform: translateY(-2px); }
 .oe-step .n { font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
@@ -409,15 +422,16 @@ pre.code { margin: 0; padding: 18px 20px; overflow: auto; font-size: 13px; line-
 .oe-detail h3 { font-size: 20px; margin-bottom: 8px; }
 .oe-detail p { margin: 0 0 8px; }
 .oe-legend { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
-.txn-band { display: flex; align-items: center; gap: 10px; font-size: 12.5px; color: var(--muted); margin: -4px 0 14px; }
-.txn-band .line { flex: 1; height: 2px; background: repeating-linear-gradient(90deg, var(--border-strong) 0 6px, transparent 6px 12px); }
+.txn-band { display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px; font-size: 13px; color: var(--text-2); margin-bottom: 8px; }
+.txn-band span { border: 1px solid var(--border-strong); border-bottom: 0; border-radius: 8px 8px 0 0; padding: 6px 12px; }
+.txn-band span:first-child { grid-column: span 7; }
 
 /* ───────────────────────── Bulk lab ───────────────────────── */
 .bulk-top { padding: 22px 24px; display: flex; gap: 24px; align-items: center; flex-wrap: wrap; margin-bottom: 16px; }
 .bulk-top .big { font-size: 44px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -.03em; line-height: 1; }
 .bulk-top .slider-wrap { flex: 1; min-width: 240px; }
 .bulk-top .marks { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
-.bulk-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.bulk-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .bulk-col { min-width: 0; padding: 22px; display: flex; flex-direction: column; gap: 14px; }
 .bulk-col h3 { font-size: 17px; display: flex; gap: 8px; align-items: center; }
 .bulk-col .tag { font-size: 12px; color: var(--muted); }
@@ -431,7 +445,17 @@ pre.code { margin: 0; padding: 18px 20px; overflow: auto; font-size: 13px; line-
 .verdict.warning { border-color: color-mix(in srgb, var(--warning) 60%, transparent); }
 .verdict.critical { border-color: color-mix(in srgb, var(--critical) 60%, transparent); background: color-mix(in srgb, var(--critical) 9%, var(--surface)); }
 .verdict code { font-size: 11.5px; }
-.dots { display: flex; flex-wrap: wrap; gap: 3px; min-height: 34px; align-content: flex-start; }
+.dots { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 3px; min-height: 47px; align-content: flex-start; }
+.repo-cost { margin-top: 16px; padding: 22px; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); gap: 28px; align-items: center; }
+.repo-cost h3 { font-size: 17px; margin-bottom: 6px; }
+.repo-cost p { font-size: 14.5px; }
+.repo-cost .side { display: grid; gap: 14px; }
+.cost { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.cost th { text-align: left; font-size: 12.5px; color: var(--muted); font-weight: 600; padding: 6px 0; }
+.cost td { padding: 6px 0; border-top: 1px solid var(--border); color: var(--text-2); }
+.cost td code { overflow-wrap: anywhere; }
+.cost .nm { text-align: right; font-variant-numeric: tabular-nums; width: 56px; }
+.cost tfoot td { font-weight: 700; color: var(--text); border-top-color: var(--border-strong); }
 .dots i { width: 7px; height: 7px; border-radius: 2px; background: var(--p-trigger); opacity: .85; }
 .dots i.over { background: var(--critical); }
 .mini-code { font-family: var(--mono); font-size: 12px; background: var(--code-bg); color: #c9d1e0; border-radius: 10px; padding: 12px; white-space: pre; overflow-x: auto; line-height: 1.6; }
@@ -439,8 +463,9 @@ pre.code { margin: 0; padding: 18px 20px; overflow: auto; font-size: 13px; line-
 /* ───────────────────────── Contexts ───────────────────────── */
 .ctx-wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; align-items: start; }
 .ctx-table { padding: 18px; }
+.ctx-table .callout { margin-top: 14px; }
 .ctx-grid { display: grid; grid-template-columns: 90px repeat(4, 1fr); gap: 6px; }
-.ctx-grid .h { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; display: flex; align-items: center; padding: 6px 4px; }
+.ctx-grid .h { font-size: 12px; font-weight: 700; color: var(--muted); display: flex; align-items: center; padding: 6px 4px; }
 .ctx-cell {
   min-height: 74px; border-radius: 10px; border: 1px solid var(--border-strong); background: var(--surface-2);
   cursor: pointer; padding: 8px; text-align: left; font-size: 12.5px; color: var(--text-2); display: flex; flex-direction: column; gap: 4px;
@@ -456,6 +481,36 @@ pre.code { margin: 0; padding: 18px 20px; overflow: auto; font-size: 13px; line-
 .fact .fl { color: var(--muted); font-size: 12px; }
 .fact .fv { font-weight: 650; }
 .yes { color: var(--good-text); } .no { color: var(--critical-text); } .ro { color: var(--warning-text); }
+
+/* ───────────────────────── Bug hunt ───────────────────────── */
+.bugs { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 18px; align-items: start; }
+.bug-list { padding: 8px; display: grid; gap: 2px; }
+.bug-item { display: grid; grid-template-columns: 26px 1fr; gap: 12px; padding: 12px; border: 0; background: transparent; border-radius: 10px; text-align: left; cursor: pointer; }
+.bug-item:hover { background: var(--surface-2); }
+.bug-item[aria-pressed="true"] { background: var(--accent-soft); }
+.bug-item .mark { width: 26px; height: 26px; border-radius: 8px; border: 1px solid var(--border-strong); display: grid; place-items: center; font-family: var(--mono); font-size: 12px; color: var(--muted); }
+.bug-item.solved .mark { background: var(--good); border-color: transparent; color: #fff; }
+.bug-item b { display: block; font-size: 14.5px; line-height: 1.35; }
+.bug-item small { color: var(--muted); font-size: 12.5px; }
+.bug-detail { padding: 26px; min-width: 0; }
+.bug-detail h3 { font-size: 21px; margin-bottom: 8px; }
+.bug-detail h4 { font-size: 15px; margin: 20px 0 8px; }
+.bug-code { background: var(--code-bg); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+.bug-code pre.code { padding: 16px 18px; max-height: none; }
+.bug-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+
+/* ───────────────────────── Glossary ───────────────────────── */
+.gloss { width: min(680px, calc(100vw - 32px)); max-height: min(78vh, 760px); padding: 0; border: 1px solid var(--border-strong); border-radius: var(--radius); background: var(--surface); color: var(--text); box-shadow: 0 24px 60px rgba(0,0,0,.4); overflow: hidden; }
+.gloss[open] { display: flex; flex-direction: column; }
+.gloss::backdrop { background: rgba(5, 7, 12, .6); }
+.gloss-head { padding: 18px 20px 14px; border-bottom: 1px solid var(--border); display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; }
+.gloss-head h2 { font-size: 20px; }
+.gloss-head .input { grid-column: 1 / -1; }
+.gloss dl { margin: 0; padding: 4px 20px 16px; overflow-y: auto; }
+.gloss dl > div { padding: 12px 0; display: grid; grid-template-columns: 170px 1fr; gap: 4px 18px; }
+.gloss dl > div + div { border-top: 1px solid var(--border); }
+.gloss dt { font-weight: 650; font-size: 14.5px; }
+.gloss dd { margin: 0; color: var(--text-2); font-size: 14.5px; }
 
 /* ───────────────────────── Quiz ───────────────────────── */
 .quiz { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 18px; align-items: start; }
@@ -478,13 +533,15 @@ pre.code { margin: 0; padding: 18px 20px; overflow: auto; font-size: 13px; line-
 .q-opt.wrong { border-color: var(--critical); background: color-mix(in srgb, var(--critical) 10%, var(--surface)); }
 .q-opt:disabled { cursor: default; }
 .q-explain { margin-top: 16px; padding: 14px 16px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border); font-size: 14.5px; color: var(--text-2); display: none; }
-.q-explain.show { display: block; animation: rise .3s ease; }
+.q-explain.show { display: block; }
 .q-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 18px; gap: 10px; }
 .score-card { padding: 22px; text-align: center; }
 .score-ring { width: 140px; height: 140px; margin: 6px auto 12px; position: relative; }
 .score-ring svg { transform: rotate(-90deg); }
 .score-ring .val { position: absolute; inset: 0; display: grid; place-items: center; font-size: 30px; font-weight: 800; font-variant-numeric: tabular-nums; }
 .score-card p { font-size: 14px; }
+.review { text-align: left; border-top: 1px solid var(--border); margin-top: 14px; padding-top: 14px; font-size: 14px; display: grid; gap: 8px; }
+.q-text:focus { outline: none; }
 
 /* ───────────────────────── Footer ───────────────────────── */
 footer { padding: 64px 0 48px; color: var(--muted); font-size: 14px; }
@@ -495,32 +552,62 @@ footer { padding: 64px 0 48px; color: var(--muted); font-size: 14px; }
 /* ───────────────────────── Responsive ───────────────────────── */
 @media (max-width: 1480px) {
   .brand span.full, .progress-pill .lbl { display: none; }
-  .nav-links a { padding: 7px 10px; }
+  .nav-inner { gap: 12px; }
+  .nav-links a { padding: 7px 9px; }
+  .progress-track { width: 44px; }
 }
-@media (max-width: 1180px) {
-  .sim { grid-template-columns: 1fr 1fr; }
-  .sim .col-pipe { grid-column: 1 / -1; grid-row: 1; }
+@media (max-width: 1240px) {
+  html { scroll-padding-top: 100px; }
+  .nav-inner { flex-wrap: wrap; height: auto; gap: 0 12px; padding-top: 10px; }
+  .nav-right { margin-left: auto; }
+  .nav-links { order: 3; flex: 0 0 100%; padding: 6px 0 8px; margin: 0 -10px; }
+  .sim, .col-pipe { scroll-margin-top: 16px; }
+  .code-card { position: static; }
+  .sim { grid-template-columns: 290px minmax(0, 1fr); }
+  .col-dash { grid-column: 1 / -1; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
   .oe { grid-template-columns: repeat(4, 1fr); }
+  .txn-band { display: block; }
+  .txn-band span { display: block; border-radius: 8px; border-bottom: 1px solid var(--border-strong); }
+  .txn-band span + span { display: none; }
   .analogy { grid-template-columns: repeat(3, 1fr); }
   .an-step .arrow { display: none; }
 }
 @media (max-width: 900px) {
-  .hero-grid, .tabpanel.active, .ctx-wrap, .quiz, .bulk-grid, .foot-grid { grid-template-columns: minmax(0, 1fr); }
-  .sim { grid-template-columns: minmax(0, 1fr); }
+  .hero-grid, .tabpanel.active, .ctx-wrap, .quiz, .bulk-grid, .foot-grid, .sim, .col-dash, .repo-cost, .bugs { grid-template-columns: minmax(0, 1fr); }
+  .hero-grid { gap: 36px; }
+  .hero { padding-top: 44px; }
   .bulk-col, .ctx-table, .ctx-detail { min-width: 0; }
-  .progress-pill .lbl { display: none; }
   .oe-detail { grid-template-columns: 1fr; }
 }
 @media (max-width: 560px) {
-  .wrap { padding: 0 16px; }
-  .pillar-grid, .analogy, .kpis { grid-template-columns: 1fr 1fr; }
+  .wrap { padding-left: 16px; padding-right: 16px; }
+  section { padding: 52px 0 24px; }
+  .section-lede { font-size: 17px; margin-bottom: 26px; }
+  .icon-btn.wide .txt { display: none; }
+  .icon-btn.wide { width: 36px; padding: 0; }
+  .stage .chip { display: none; }
+  .tabs { flex-wrap: nowrap; overflow-x: auto; margin: 0 -16px 16px; padding: 0 16px 4px; scrollbar-width: none; }
+  .tab { flex: none; }
+  .dd-text, .bug-detail, .q-card { padding: 20px; }
+  .analogy { grid-template-columns: 1fr; }
+  .an-step { display: grid; grid-template-columns: 34px 1fr; }
+  .an-step > :not(.emoji) { grid-column: 2; }
+  .an-step .emoji { grid-row: 1; }
+  .an-step h4 { margin-top: 0; }
+  .bulk-top .marks span:nth-child(even) { display: none; }
   .oe { grid-template-columns: repeat(2, 1fr); }
   .ctx-table { padding: 10px; }
-  .ctx-grid { grid-template-columns: 52px repeat(4, minmax(0, 1fr)); gap: 4px; }
-  .ctx-grid .h { font-size: 10px; letter-spacing: .02em; padding: 4px 2px; }
-  .ctx-cell { min-height: 60px; font-size: 10.5px; padding: 6px; overflow-wrap: anywhere; }
+  .ctx-grid { grid-template-columns: 46px repeat(4, minmax(0, 1fr)); gap: 4px; }
+  .ctx-grid .h { font-size: 11px; padding: 4px 2px; }
+  .ctx-cell { min-height: 60px; font-size: 11.5px; padding: 6px; }
+  .ctx-cell .used { font-size: 11px; }
   .facts { grid-template-columns: 1fr; }
-  .brand span.full { display: none; }
+  .gloss dl > div { grid-template-columns: 1fr; }
+}
+@media (pointer: coarse) {
+  .preset, .side-tab { min-height: 44px; }
+  .feed-actions .btn, .btn.sm { min-height: 40px; }
+  .input, .select { font-size: 16px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
@@ -531,25 +618,64 @@ footer { padding: 64px 0 48px; color: var(--muted); font-size: 14px; }
   body { background: #fff; }
 }
 </style>
+<script>
+try { var t = JSON.parse(localStorage.getItem('owe-theme')); } catch (e) { /* storage unavailable */ }
+if (t === 'light' || (!t && matchMedia('(prefers-color-scheme: light)').matches)) document.documentElement.dataset.theme = 'light';
+</script>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></symbol>
+<symbol id="i-theme" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.5 2.9 8 7 10 4.1-2 7-5.500 7-10V6z"/><path d="m9 12 2 2 4-4"/></symbol>
+<symbol id="i-code" viewBox="0 0 24 24"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></symbol>
+<symbol id="i-box" viewBox="0 0 24 24"><path d="M12 3 4 7v10l8 4 8-4V7zM4 7l8 4 8-4M12 11v10"/></symbol>
+<symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 4v16h16M8 16v-4M12 16V8M16 16v-6"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M7 5v14l12-7z" fill="currentColor"/></symbol>
+<symbol id="i-cart" viewBox="0 0 24 24"><path d="M3 4h2l2.500 11h10L20 7H6"/><circle cx="9" cy="19" r="1.300"/><circle cx="16" cy="19" r="1.300"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.500A8 8 0 0 1 9.500 4 8 8 0 1 0 20 14.500z"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="m3 7 6 6 4-4 8 8M21 11v6h-6"/></symbol>
+<symbol id="i-ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m6 6 12 12"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.500 4.500 4.500L19 7.500"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+<symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4m-5 5 5-5 5 5M4 16v4h16v-4"/></symbol>
+<symbol id="i-receipt" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6c-2-1.500-5-2-8-2v14c3 0 6 .5 8 2 2-1.500 5-2 8-2V4c-3 0-6 .5-8 2zM12 6v14"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></symbol>
+<symbol id="i-laptop" viewBox="0 0 24 24"><path d="M5 5h14v10H5zM2 19h20"/></symbol>
+<symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="2.500" width="10" height="19" rx="2"/><path d="M11 18h2"/></symbol>
+<symbol id="i-monitor" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="1.500"/><path d="M8 20h8M12 16v4"/></symbol>
+<symbol id="i-headset" viewBox="0 0 24 24"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="6" rx="1.500"/><rect x="17" y="14" width="4" height="6" rx="1.500"/></symbol>
+<symbol id="i-watch" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><path d="M9 6.500 9.500 2h5l.5 4.500M9 17.500l.5 4.500h5l.5-4.500M12 9.500V12l1.500 1"/></symbol>
+<symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+<symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 5v5h5M4.500 10A8 8 0 1 1 4 14"/></symbol>
+<symbol id="i-bug" viewBox="0 0 24 24"><rect x="8" y="8" width="8" height="12" rx="4"/><path d="M9 8a3 3 0 0 1 6 0M12 12v8M4 9l4 2M20 9l-4 2M3 15h5M16 15h5M5 21l3.500-3M19 21l-3.500-3"/></symbol>
+<symbol id="i-flask" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3M7.500 15h9"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.500-6 8-6s8 2 8 6"/></symbol>
+<symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19zM13.500 7.500l3 3"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><path d="M7 4h10v17H7zM10 2.500h4V6h-4zM10 11h4M10 15h4"/></symbol>
+<symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5.500" rx="7" ry="2.500"/><path d="M5 5.500v13c0 1.400 3.100 2.500 7 2.500s7-1.100 7-2.500v-13M5 12c0 1.400 3.100 2.500 7 2.500s7-1.100 7-2.500"/></symbol>
+</defs></svg>
 
 <!-- ═══════════════════════════ NAV ═══════════════════════════ -->
 <header class="nav">
   <div class="wrap nav-inner">
-    <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true">⚡</span><span><span class="full">TechSolutionApp · </span>Order Workflow</span></a>
+    <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true"><svg class="i" aria-hidden="true"><use href="#i-bolt"/></svg></span><span><span class="full">TechSolutionApp · </span>Order Workflow</span></a>
     <nav class="nav-links" aria-label="Sections">
-      <a href="#analogy" data-sec="analogy"><span class="seen"></span>Big picture</a>
+      <a href="#analogy" data-sec="analogy"><span class="seen"></span>Overview</a>
       <a href="#simulator" data-sec="simulator"><span class="seen"></span>Simulator</a>
       <a href="#deep-dive" data-sec="deep-dive"><span class="seen"></span>Deep dive</a>
-      <a href="#execution" data-sec="execution"><span class="seen"></span>Order of execution</a>
+      <a href="#execution" data-sec="execution"><span class="seen"></span>Execution order</a>
       <a href="#bulk" data-sec="bulk"><span class="seen"></span>Bulkification</a>
-      <a href="#contexts" data-sec="contexts"><span class="seen"></span>Trigger contexts</a>
+      <a href="#contexts" data-sec="contexts"><span class="seen"></span>Contexts</a>
+      <a href="#bugs" data-sec="bugs"><span class="seen"></span>Bug hunt</a>
       <a href="#quiz" data-sec="quiz"><span class="seen"></span>Quiz</a>
     </nav>
     <div class="nav-right">
-      <div class="progress-pill" title="Sections explored"><span class="lbl" id="progLabel">0/7 explored</span><div class="progress-track"><div class="progress-fill" id="progFill"></div></div></div>
-      <button class="icon-btn" id="themeBtn" aria-label="Toggle light/dark theme" title="Toggle theme">🌓</button>
+      <div class="progress-pill" title="Sections explored"><span class="lbl" id="progLabel">0/8 explored</span><div class="progress-track"><div class="progress-fill" id="progFill"></div></div></div>
+      <button class="icon-btn wide" id="glossBtn" aria-label="Open glossary" aria-haspopup="dialog"><svg class="i" aria-hidden="true"><use href="#i-book"/></svg><span class="txt">Glossary</span></button>
+      <button class="icon-btn" id="themeBtn" aria-label="Toggle light/dark theme" title="Toggle theme"><svg class="i" aria-hidden="true"><use href="#i-theme"/></svg></button>
     </div>
   </div>
 </header>
@@ -560,22 +686,22 @@ footer { padding: 64px 0 48px; color: var(--muted); font-size: 14px; }
 <div class="hero">
   <div class="wrap hero-grid">
     <div>
-      <div class="eyebrow">Learning Roadmap · Phase 4.1 · Priority 1</div>
-      <h1><span class="gradient-text">Advanced Order Processing</span><br>explained, step by step.</h1>
-      <p class="lede">What happens between someone clicking <b>“Place order”</b> and the stock dashboard updating? Four Salesforce building blocks pass the order along like a relay team. You'll play with each one here.</p>
+      <div class="eyebrow">Learning roadmap, phase 4.1</div>
+      <h1>What really happens when you place an order</h1>
+      <p class="lede">Between someone clicking <b>Place order</b> and the stock count changing, four Salesforce building blocks pass the order along like a relay team. Run it, break it, and read the code behind each step.</p>
       <div class="hero-cta">
-        <a class="btn primary" href="#simulator">▶ Run the live simulator</a>
-        <a class="btn" href="#analogy">Start with the big picture</a>
+        <a class="btn primary" href="#simulator"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg> Run the simulator</a>
+        <a class="btn" href="#analogy">Start with the overview</a>
       </div>
       <div class="hero-meta">
-        <span>⏱ ~25 min</span><span>🎯 Beginner → Intermediate</span><span>🧩 Based on the real code in this repo</span>
+        <span><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg> About 35 min</span><span><svg class="i" aria-hidden="true"><use href="#i-target"/></svg> Beginner to intermediate</span><span><svg class="i" aria-hidden="true"><use href="#i-code"/></svg> Uses this repo's code</span>
       </div>
     </div>
-    <div class="pillar-grid">
-      <button class="pillar valid" data-goto="validation"><span class="bar"></span><span class="num">01</span><span class="ico">🛡️</span><h3>Validation Rules</h3><p>The bouncer. Bad orders never get in.</p></button>
-      <button class="pillar trigger" data-goto="triggers"><span class="bar"></span><span class="num">02</span><span class="ico">⚙️</span><h3>Apex Triggers</h3><p>The robot. Runs code automatically on every save.</p></button>
-      <button class="pillar stock" data-goto="stock"><span class="bar"></span><span class="num">03</span><span class="ico">📦</span><h3>Stock Management</h3><p>The stock keeper. Counts every unit, raises the alarm.</p></button>
-      <button class="pillar lwc" data-goto="lwc"><span class="bar"></span><span class="num">04</span><span class="ico">📊</span><h3>LWC Dashboard</h3><p>The control room. See it all, live.</p></button>
+    <div class="card relay">
+      <button class="pillar trigger" data-goto="triggers"><span class="ico"><svg class="i" aria-hidden="true"><use href="#i-code"/></svg></span><span class="tx"><b class="h">Apex triggers</b><span class="d">The robot. Prices the order and runs code on every save.</span></span><span class="go"><svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></span></button>
+      <button class="pillar valid" data-goto="validation"><span class="ico"><svg class="i" aria-hidden="true"><use href="#i-shield"/></svg></span><span class="tx"><b class="h">Validation rules</b><span class="d">The bouncer. Bad orders never get in.</span></span><span class="go"><svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></span></button>
+      <button class="pillar stock" data-goto="stock"><span class="ico"><svg class="i" aria-hidden="true"><use href="#i-box"/></svg></span><span class="tx"><b class="h">Stock management</b><span class="d">The stock keeper. Counts every unit sold.</span></span><span class="go"><svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></span></button>
+      <button class="pillar lwc" data-goto="lwc"><span class="ico"><svg class="i" aria-hidden="true"><use href="#i-chart"/></svg></span><span class="tx"><b class="h">LWC dashboard</b><span class="d">The control room. Shows orders and stock at a glance.</span></span><span class="go"><svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></span></button>
     </div>
   </div>
 </div>
@@ -587,12 +713,12 @@ footer { padding: 64px 0 48px; color: var(--muted); font-size: 14px; }
     <h2 class="section-title">Think of it as a restaurant kitchen</h2>
     <p class="section-lede">Every Salesforce piece below has a job you already know from ordering food. Keep this picture in mind and the code will make sense.</p>
     <div class="analogy">
-      <div class="card an-step"><span class="arrow">▶</span><div class="emoji">🧑‍🍳</div><h4>Waiter takes the order</h4><div class="maps"><span class="chip lwc">LWC form</span></div><p>Checks the obvious stuff at the table: “you didn't pick a dish.”</p></div>
-      <div class="card an-step"><span class="arrow">▶</span><div class="emoji">🔪</div><h4>Chef preps the ticket</h4><div class="maps"><span class="chip trigger">Before trigger</span></div><p>Works out the price and writes a ticket number, before anything is final.</p></div>
-      <div class="card an-step"><span class="arrow">▶</span><div class="emoji">📋</div><h4>House rules</h4><div class="maps"><span class="chip valid">Validation rules</span></div><p>“Kitchen closes at 5.” “We're out of that.” Rules apply to every order, however it came in.</p></div>
-      <div class="card an-step"><span class="arrow">▶</span><div class="emoji">🧾</div><h4>Ticket on the rail</h4><div class="maps"><span class="chip db">Database save</span></div><p>The order is written down, but it can still be torn up if something goes wrong.</p></div>
-      <div class="card an-step"><span class="arrow">▶</span><div class="emoji">🥫</div><h4>Pantry gets updated</h4><div class="maps"><span class="chip stock">After trigger · stock</span></div><p>Ingredients are deducted. Running low? Someone gets told to restock.</p></div>
-      <div class="card an-step"><div class="emoji">📺</div><h4>Order screen updates</h4><div class="maps"><span class="chip lwc">LWC dashboard</span></div><p>Everyone sees the new order and the pantry levels, without asking.</p></div>
+      <div class="card an-step"><span class="arrow"><svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></span><div class="emoji"><svg class="i" aria-hidden="true"><use href="#i-user"/></svg></div><h4>Waiter takes the order</h4><div class="maps"><span class="chip lwc">LWC form</span></div><p>Checks the obvious stuff at the table: “you didn't pick a dish.”</p></div>
+      <div class="card an-step"><span class="arrow"><svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></span><div class="emoji"><svg class="i" aria-hidden="true"><use href="#i-pen"/></svg></div><h4>Chef preps the ticket</h4><div class="maps"><span class="chip trigger">Before trigger</span></div><p>Works out the price and writes a ticket number, before anything is final.</p></div>
+      <div class="card an-step"><span class="arrow"><svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></span><div class="emoji"><svg class="i" aria-hidden="true"><use href="#i-list"/></svg></div><h4>House rules</h4><div class="maps"><span class="chip valid">Validation rules</span></div><p>“Kitchen closes at 5.” “We're out of that.” Rules apply to every order, however it came in.</p></div>
+      <div class="card an-step"><span class="arrow"><svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></span><div class="emoji"><svg class="i" aria-hidden="true"><use href="#i-receipt"/></svg></div><h4>Ticket on the rail</h4><div class="maps"><span class="chip db">Database save</span></div><p>The order is written down, but it can still be torn up if something goes wrong.</p></div>
+      <div class="card an-step"><span class="arrow"><svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></span><div class="emoji"><svg class="i" aria-hidden="true"><use href="#i-box"/></svg></div><h4>Pantry gets updated</h4><div class="maps"><span class="chip stock">After trigger · stock</span></div><p>Ingredients are deducted. Running low? Someone gets told to restock.</p></div>
+      <div class="card an-step"><div class="emoji"><svg class="i" aria-hidden="true"><use href="#i-monitor"/></svg></div><h4>Order screen updates</h4><div class="maps"><span class="chip lwc">LWC dashboard</span></div><p>Everyone sees the new order and the pantry levels, without asking.</p></div>
     </div>
   </div>
 </section>
@@ -602,18 +728,18 @@ footer { padding: 64px 0 48px; color: var(--muted); font-size: 14px; }
   <div class="wrap">
     <div class="eyebrow">Hands-on</div>
     <h2 class="section-title">Live order simulator</h2>
-    <p class="section-lede">Place an order and watch it move through every stage. Try a scenario that <b>breaks</b>, too: the stage where an order fails teaches you the most. Turn on <b>step mode</b> to go one stage at a time.</p>
+    <p class="section-lede">Place an order and watch it move through every stage. Try a scenario that <b>breaks</b>, too: the stage where an order fails teaches you the most. Turn on <b>step mode</b> to go one stage at a time. Once an order is saved, open the <b>Orders</b> tab and try to ship or cancel it.</p>
 
     <div class="sim">
       <!-- Controls -->
       <div class="card panel col-form">
-        <h3>🛒 New order <span class="sub">Device_Order__c</span></h3>
+        <h3>New order <span class="sub">Device_Order__c</span></h3>
         <div class="presets" role="group" aria-label="Scenarios">
-          <button class="preset" data-preset="happy">✅ Happy path</button>
-          <button class="preset" data-preset="low">📉 Trigger low stock</button>
-          <button class="preset" data-preset="oversell">🚫 Oversell</button>
-          <button class="preset" data-preset="night">🌙 After hours</button>
-          <button class="preset" data-preset="api">🕳️ API with no device</button>
+          <button class="preset" data-preset="happy" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Happy path</button>
+          <button class="preset" data-preset="low" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-down"/></svg>Trigger low stock</button>
+          <button class="preset" data-preset="oversell" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-ban"/></svg>Oversell</button>
+          <button class="preset" data-preset="night" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-moon"/></svg>After hours</button>
+          <button class="preset" data-preset="api" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-upload"/></svg>API with no device</button>
         </div>
         <div class="field"><label for="fCustomer">Customer</label><input class="input" id="fCustomer" value="Ada Lovelace" autocomplete="off"></div>
         <div class="field"><label for="fDevice">Device</label><select class="select" id="fDevice"></select></div>
@@ -626,41 +752,41 @@ footer { padding: 64px 0 48px; color: var(--muted); font-size: 14px; }
           </div>
         </div>
         <div class="field">
-          <label for="fHour">Time the order is placed (GMT)</label>
+          <label for="fHour">Time of day (GMT)</label>
           <input class="range" id="fHour" type="range" min="0" max="23" value="14">
           <div class="hour-readout"><span id="hourLabel">14:00</span><span id="hourHint"></span></div>
         </div>
-        <label class="toggle"><input type="checkbox" id="fBypass"><span><b>Skip the LWC form</b>: insert via API or Data Loader, so no UI checks run</span></label>
+        <label class="toggle"><input type="checkbox" id="fBypass"><span><b>Skip the form</b>: insert by API or Data Loader instead</span></label>
         <div class="price-line"><span>Estimated total</span><b id="estTotal">$0</b></div>
         <div class="sim-actions">
-          <button class="btn primary" id="runBtn">▶ Place order</button>
-          <label class="toggle" style="margin:4px 0 0"><input type="checkbox" id="fStep"><span><b>Step mode</b>: pause after each stage</span></label>
+          <button class="btn primary" id="runBtn"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg> Place order</button>
+          <label class="toggle" style="margin:6px 0 2px"><input type="checkbox" id="fStep"><span><b>Step mode</b>: pause at each stage</span></label>
           <div class="speed" role="group" aria-label="Animation speed">
             <button data-speed="0.5" aria-pressed="false">Slow</button>
             <button data-speed="1" aria-pressed="true">Normal</button>
             <button data-speed="2.5" aria-pressed="false">Fast</button>
           </div>
-          <button class="btn ghost sm" id="resetBtn">↺ Reset inventory &amp; history</button>
+          <button class="btn ghost sm" id="resetBtn"><svg class="i" aria-hidden="true"><use href="#i-reset"/></svg> Reset inventory</button>
         </div>
       </div>
 
       <!-- Pipeline -->
       <div class="col-pipe">
-        <div class="card narrator" id="narrator">
+        <div class="card narrator" id="narrator" aria-live="polite">
           <div class="n-top"><span class="n-step" id="nStep">READY</span><span class="chip" id="nChip" hidden></span></div>
           <h4 id="nTitle">Pick a scenario or fill in the form, then press “Place order”.</h4>
-          <p id="nText">Each stage lights up as the order reaches it. This box explains what that stage is doing, in plain English.</p>
+          <p id="nText">This box explains each stage in plain English as the order reaches it. You can also open any stage below to see what it did.</p>
           <div class="n-code" id="nCode" hidden></div>
-          <div class="n-actions"><button class="btn sm primary" id="nextBtn" hidden>Next stage ▸</button></div>
+          <div class="n-actions"><button class="btn sm primary" id="nextBtn" hidden>Next stage</button><button class="btn sm" id="nGoto" hidden>Read the code</button></div>
         </div>
-        <ol class="pipeline" id="pipeline" aria-live="polite"><div class="rail-fill" id="railFill"></div></ol>
+        <ol class="pipeline" id="pipeline"></ol>
         <div class="result" id="result" role="status"><span class="r-ico" id="rIco"></span><div><b id="rTitle"></b><p id="rText"></p></div></div>
       </div>
 
       <!-- Dashboard -->
       <div class="dash col-dash">
         <div class="card panel">
-          <h3>📊 Inventory dashboard <span class="sub">LWC · refreshes on commit</span></h3>
+          <h3>Dashboard <span class="sub">updates after commit</span></h3>
           <div class="kpis">
             <div class="kpi" id="kOrders"><div class="k-label">Orders saved</div><div class="k-val">0</div></div>
             <div class="kpi" id="kRevenue"><div class="k-label">Revenue</div><div class="k-val">$0</div></div>
@@ -669,19 +795,20 @@ footer { padding: 64px 0 48px; color: var(--muted); font-size: 14px; }
           </div>
           <h3 style="margin-top:18px">Stock levels</h3>
           <div class="inv" id="inventory"></div>
-          <div class="legend-note" style="margin-top:12px"><span class="tick"></span> marks each device's minimum stock level. At or below it, the status is “Low Stock”.</div>
+          <div class="legend-note" style="margin-top:12px"><span class="tick"></span><span>Minimum stock level. At or below it: Low Stock.</span></div>
         </div>
         <div class="card panel">
-          <h3>🔔 Alerts</h3>
-          <div class="alerts" id="alerts"><div class="empty">No alerts yet. Try “Trigger low stock”.</div></div>
-        </div>
-        <div class="card panel">
-          <h3>🧾 Recent orders</h3>
-          <ul class="feed" id="feed"><li class="empty" style="background:none;border:0;padding:0;display:block">No orders yet.</li></ul>
-        </div>
-        <div class="card panel">
-          <h3>🖥️ Debug log <span class="sub">what Apex “sees”</span></h3>
-          <div class="console" id="console" aria-label="Simulated debug log"></div>
+          <div class="side-tabs" role="tablist" aria-label="Simulator output">
+            <button class="side-tab" role="tab" id="st-log" aria-controls="sp-log" aria-selected="true">Debug log</button>
+            <button class="side-tab" role="tab" id="st-orders" aria-controls="sp-orders" aria-selected="false" tabindex="-1">Orders <span class="ct" id="ctOrders">0</span></button>
+            <button class="side-tab" role="tab" id="st-alerts" aria-controls="sp-alerts" aria-selected="false" tabindex="-1">Alerts <span class="ct" id="ctAlerts">0</span></button>
+          </div>
+          <div class="side-panel" role="tabpanel" id="sp-log" aria-labelledby="st-log"><div class="console" id="console" tabindex="0" aria-label="Simulated debug log"></div></div>
+          <div class="side-panel" role="tabpanel" id="sp-orders" aria-labelledby="st-orders" hidden>
+            <div class="feed-note" id="feedNote" role="status" hidden></div>
+            <ul class="feed" id="feed"></ul>
+          </div>
+          <div class="side-panel" role="tabpanel" id="sp-alerts" aria-labelledby="st-alerts" hidden><div class="alerts" id="alerts"></div></div>
         </div>
       </div>
     </div>
@@ -693,14 +820,14 @@ footer { padding: 64px 0 48px; color: var(--muted); font-size: 14px; }
   <div class="wrap">
     <div class="eyebrow">Deep dive</div>
     <h2 class="section-title">The four building blocks, up close</h2>
-    <p class="section-lede">Each tab explains one building block in plain English and then shows the code. Snippets marked <b>“from this repo”</b> are trimmed copies of real files in <code>force-app/</code>. Snippets marked <b>“pattern”</b> show how to build roadmap items that don't exist yet.</p>
+    <p class="section-lede">Each tab explains one building block in plain English and then shows the code. Code labelled <b>From this repo</b> is a trimmed copy of a real file in <code>force-app/</code>. Code labelled <b>Pattern</b> shows how you could build something that isn't there yet.</p>
 
     <div class="tabs" role="tablist" aria-label="Building blocks">
-      <button class="tab" role="tab" id="tab-validation" aria-controls="panel-validation" aria-selected="true" style="--tc:var(--p-valid)"><span class="dot"></span>🛡️ Validation rules</button>
-      <button class="tab" role="tab" id="tab-triggers" aria-controls="panel-triggers" aria-selected="false" style="--tc:var(--p-trigger)"><span class="dot"></span>⚙️ Apex triggers</button>
-      <button class="tab" role="tab" id="tab-stock" aria-controls="panel-stock" aria-selected="false" style="--tc:var(--p-stock)"><span class="dot"></span>📦 Stock management</button>
-      <button class="tab" role="tab" id="tab-lwc" aria-controls="panel-lwc" aria-selected="false" style="--tc:var(--p-lwc)"><span class="dot"></span>📊 LWC dashboard</button>
-      <button class="tab" role="tab" id="tab-tests" aria-controls="panel-tests" aria-selected="false" style="--tc:var(--accent)"><span class="dot"></span>🧪 Testing it all</button>
+      <button class="tab" role="tab" id="tab-validation" aria-controls="panel-validation" aria-selected="true" style="--tc:var(--p-valid)"><span style="color:var(--tc);display:inline-flex"><svg class="i" aria-hidden="true"><use href="#i-shield"/></svg></span>Validation rules</button>
+      <button class="tab" role="tab" id="tab-triggers" aria-controls="panel-triggers" aria-selected="false" style="--tc:var(--p-trigger)"><span style="color:var(--tc);display:inline-flex"><svg class="i" aria-hidden="true"><use href="#i-code"/></svg></span>Apex triggers</button>
+      <button class="tab" role="tab" id="tab-stock" aria-controls="panel-stock" aria-selected="false" style="--tc:var(--p-stock)"><span style="color:var(--tc);display:inline-flex"><svg class="i" aria-hidden="true"><use href="#i-box"/></svg></span>Stock management</button>
+      <button class="tab" role="tab" id="tab-lwc" aria-controls="panel-lwc" aria-selected="false" style="--tc:var(--p-lwc)"><span style="color:var(--tc);display:inline-flex"><svg class="i" aria-hidden="true"><use href="#i-chart"/></svg></span>LWC dashboard</button>
+      <button class="tab" role="tab" id="tab-tests" aria-controls="panel-tests" aria-selected="false" style="--tc:var(--accent)"><span style="color:var(--tc);display:inline-flex"><svg class="i" aria-hidden="true"><use href="#i-flask"/></svg></span>Testing it all</button>
     </div>
 
     <!-- Validation -->
@@ -716,16 +843,16 @@ footer { padding: 64px 0 48px; color: var(--muted); font-size: 14px; }
           <li><span>If several rules fail, the user sees <b>all</b> the errors at once.</span></li>
         </ul>
         <h4>In this repo</h4>
-        <div class="files"><code>Device_Required</code><code>Positive_Quantity_Required</code><code>Stock_Availability_Check</code><code>Business_Hours_Only</code><code>Valid_Discount_Range</code></div>
-        <div class="callout warn"><b>⚠ Gotcha worth knowing:</b> <code>NOW()</code> returns a date/time, but <code>HOUR()</code> expects a time, so the formula needs <code>HOUR(TIMEVALUE(NOW()))</code>. That value is in <b>GMT</b>, not the user's time zone. A “9 to 5” rule written in GMT is 4 AM to noon in New York. The “recommended” tab shows a safer version.</div>
+        <div class="files"><code>Device_Required</code><code>Positive_Quantity_Required</code><code>Stock_Availability_Check</code><code>Business_Hours_Only</code><code>Valid_Discount_Range</code><code>Valid_Delivery_Date</code><code>Positive_Quantity_Validation</code></div>
+        <div class="callout warn"><b>Gotcha worth knowing:</b> <code>NOW()</code> returns a date/time, but <code>HOUR()</code> expects a time, so the formula needs <code>HOUR(TIMEVALUE(NOW()))</code>. That value is in <b>GMT</b>, not the user's time zone. A “9 to 5” rule written in GMT is 4 AM to noon in New York. The <b>Business hours</b> tab shows a safer version.</div>
       </div>
       <div class="card code-card" data-codeset>
-        <div class="code-tabs" role="tablist">
-          <button class="code-tab" aria-selected="true" data-code="c-vr-stock" data-lang="formula">Stock_Availability_Check · from this repo</button>
-          <button class="code-tab" aria-selected="false" data-code="c-vr-device" data-lang="formula">Device_Required</button>
-          <button class="code-tab" aria-selected="false" data-code="c-vr-hours" data-lang="formula">Business hours · recommended</button>
-          <button class="copy" type="button">Copy</button>
+        <div class="code-tabs">
+          <button class="code-tab" aria-pressed="true" data-code="c-vr-stock" data-lang="formula" data-src="repo" data-path="Stock_Availability_Check">Stock check</button>
+          <button class="code-tab" aria-pressed="false" data-code="c-vr-device" data-lang="formula" data-src="repo" data-path="Device_Required, Positive_Quantity_Required">Required fields</button>
+          <button class="code-tab" aria-pressed="false" data-code="c-vr-hours" data-lang="formula" data-src="pattern" data-path="safer Business_Hours_Only">Business hours</button>
         </div>
+        <div class="code-cap"><span class="src"></span><span class="path"></span><button class="copy" type="button">Copy</button></div>
         <pre class="code"><code></code></pre>
       </div>
     </div>
@@ -744,14 +871,14 @@ footer { padding: 64px 0 48px; color: var(--muted); font-size: 14px; }
         </ul>
         <h4>In this repo</h4>
         <div class="files"><code>triggers/OrderTrigger.trigger</code><code>classes/OrderTriggerHandler.cls</code><code>triggers/Order__cTrigger.trigger</code><code>classes/OrderEventPublisher.cls</code></div>
-        <div class="callout"><b>💡 Order matters:</b> before triggers run <b>before</b> custom validation rules. That's why <code>validateStockAvailability()</code> in the before trigger can reject an oversell even before <code>Stock_Availability_Check</code> gets a chance to.</div>
+        <div class="callout"><b>Order matters:</b> before triggers run <b>before</b> custom validation rules. That's why <code>validateStockAvailability()</code> in the before trigger can reject an oversell even before <code>Stock_Availability_Check</code> gets a chance to.</div>
       </div>
       <div class="card code-card" data-codeset>
-        <div class="code-tabs" role="tablist">
-          <button class="code-tab" aria-selected="true" data-code="c-trg" data-lang="apex">OrderTrigger.trigger · from this repo</button>
-          <button class="code-tab" aria-selected="false" data-code="c-trg-before" data-lang="apex">Handler: before logic</button>
-          <button class="copy" type="button">Copy</button>
+        <div class="code-tabs">
+          <button class="code-tab" aria-pressed="true" data-code="c-trg" data-lang="apex" data-src="repo" data-path="triggers/OrderTrigger.trigger">The trigger</button>
+          <button class="code-tab" aria-pressed="false" data-code="c-trg-before" data-lang="apex" data-src="repo" data-path="classes/OrderTriggerHandler.cls">Before logic</button>
         </div>
+        <div class="code-cap"><span class="src"></span><span class="path"></span><button class="copy" type="button">Copy</button></div>
         <pre class="code"><code></code></pre>
       </div>
     </div>
@@ -764,21 +891,21 @@ footer { padding: 64px 0 48px; color: var(--muted); font-size: 14px; }
         <h4>Key ideas</h4>
         <ul>
           <li><span>Group orders by device in a <code>Map&lt;Id, Decimal&gt;</code> first. Ten orders for the same laptop become one stock update.</span></li>
-          <li><span>The status is derived from the numbers, so it can never disagree with the stock count.</span></li>
+          <li><span>The status is worked out from the numbers, so nobody has to keep it up to date by hand.</span></li>
           <li><span>Everything happens in one transaction. If anything fails, the order <b>and</b> the stock change roll back together.</span></li>
-          <li><span>Edits and cancellations need care too: <code>adjustStockLevels()</code> adds back the difference when a quantity changes.</span></li>
+          <li><span>Edits and cancellations need care too: <code>adjustStockLevels()</code> adds back the difference when a quantity changes. The bug hunt shows what it misses.</span></li>
         </ul>
         <h4>Still on the roadmap</h4>
         <div class="files"><code>Low-stock alert notifications</code><code>Stock history object</code><code>Replenishment workflow</code><code>Restore stock on cancel</code></div>
-        <div class="callout"><b>🧠 Think about it:</b> two people buy the last laptop at the same instant. Both reads see “1 in stock”. Production systems handle this with <code>SELECT … FOR UPDATE</code> to lock the device row, which is a good next step for this project.</div>
+        <div class="callout"><b>Think about it:</b> two people buy the last laptop at the same instant. Both reads see “1 in stock”. Production systems handle this with <code>SELECT … FOR UPDATE</code> to lock the device row, which is a good next step for this project.</div>
       </div>
       <div class="card code-card" data-codeset>
-        <div class="code-tabs" role="tablist">
-          <button class="code-tab" aria-selected="true" data-code="c-stock" data-lang="apex">updateDeviceStock · from this repo</button>
-          <button class="code-tab" aria-selected="false" data-code="c-status" data-lang="apex">calculateStockStatus</button>
-          <button class="code-tab" aria-selected="false" data-code="c-alert" data-lang="apex">Low-stock alert · pattern</button>
-          <button class="copy" type="button">Copy</button>
+        <div class="code-tabs">
+          <button class="code-tab" aria-pressed="true" data-code="c-stock" data-lang="apex" data-src="repo" data-path="classes/OrderTriggerHandler.cls">Deduct stock</button>
+          <button class="code-tab" aria-pressed="false" data-code="c-status" data-lang="apex" data-src="repo" data-path="classes/OrderTriggerHandler.cls">Set status</button>
+          <button class="code-tab" aria-pressed="false" data-code="c-alert" data-lang="apex" data-src="pattern" data-path="roadmap 4.1.3">Low-stock alert</button>
         </div>
+        <div class="code-cap"><span class="src"></span><span class="path"></span><button class="copy" type="button">Copy</button></div>
         <pre class="code"><code></code></pre>
       </div>
     </div>
@@ -787,7 +914,7 @@ footer { padding: 64px 0 48px; color: var(--muted); font-size: 14px; }
     <div class="tabpanel" role="tabpanel" id="panel-lwc" aria-labelledby="tab-lwc" style="--tc:var(--p-lwc)" hidden>
       <div class="card dd-text">
         <h3>LWC dashboard: the control room</h3>
-        <p>Lightning Web Components are modern JavaScript components that run inside Salesforce. The dashboard <b>reads</b> data from Apex with <code>@wire</code> and <b>listens</b> for Platform Events, so it can refresh itself the moment something changes. Nobody has to reload the page.</p>
+        <p>Lightning Web Components are modern JavaScript components that run inside Salesforce. The dashboard <b>reads</b> data from Apex with <code>@wire</code>. It can also <b>listen</b> for Platform Events and refresh itself the moment something changes, so nobody has to reload the page.</p>
         <h4>Key ideas</h4>
         <ul>
           <li><span><code>@wire</code> calls a cacheable Apex method and re-renders when the data arrives.</span></li>
@@ -796,16 +923,17 @@ footer { padding: 64px 0 48px; color: var(--muted); font-size: 14px; }
           <li><span>Always handle the loading, error and empty states. Style with SLDS so it looks native.</span></li>
         </ul>
         <h4>In this repo</h4>
-        <div class="files"><code>lwc/inventoryDashboard</code><code>lwc/orderDashboard</code><code>OrderStatusChangeEvent__e</code></div>
-        <div class="callout"><b>👀 Watch for it in the simulator:</b> stock drops in the debug log at stage 6, but the dashboard only changes at the last stage, after commit. That's the difference between the database changing and the user seeing it change.</div>
+        <div class="files"><code>lwc/inventoryDashboard</code><code>lwc/orderDashboardMinimal</code><code>OrderStatusChangeEvent__e</code></div>
+        <p style="margin:10px 0 0;font-size:14.5px"><code>orderDashboardMinimal</code> already uses <code>@wire</code> and <code>refreshApex()</code>. <code>Order__cTrigger</code> publishes the event for <code>Order__c</code>, but nothing publishes one for <code>Device_Order__c</code>, and no component subscribes yet. That live link is yours to build.</p>
+        <div class="callout"><b>Watch for it in the simulator:</b> stock drops in the debug log at stage 6, but the dashboard only changes at the last stage, after commit. That's the difference between the database changing and the user seeing it change.</div>
       </div>
       <div class="card code-card" data-codeset>
-        <div class="code-tabs" role="tablist">
-          <button class="code-tab" aria-selected="true" data-code="c-lwc-js" data-lang="js">stockMonitor.js · pattern</button>
-          <button class="code-tab" aria-selected="false" data-code="c-lwc-html" data-lang="html">stockMonitor.html</button>
-          <button class="code-tab" aria-selected="false" data-code="c-lwc-apex" data-lang="apex">DashboardController</button>
-          <button class="copy" type="button">Copy</button>
+        <div class="code-tabs">
+          <button class="code-tab" aria-pressed="true" data-code="c-lwc-js" data-lang="js" data-src="pattern" data-path="stockMonitor.js">JavaScript</button>
+          <button class="code-tab" aria-pressed="false" data-code="c-lwc-html" data-lang="html" data-src="pattern" data-path="stockMonitor.html">Template</button>
+          <button class="code-tab" aria-pressed="false" data-code="c-lwc-apex" data-lang="apex" data-src="pattern" data-path="DashboardController.cls">Apex controller</button>
         </div>
+        <div class="code-cap"><span class="src"></span><span class="path"></span><button class="copy" type="button">Copy</button></div>
         <pre class="code"><code></code></pre>
       </div>
     </div>
@@ -822,13 +950,13 @@ footer { padding: 64px 0 48px; color: var(--muted); font-size: 14px; }
           <li><span><b>Bulk:</b> insert 200 orders in one statement and stay within governor limits.</span></li>
           <li><span><b>Boundaries:</b> landing exactly on <code>Minimum_Stock_Level__c</code> means “Low Stock”, and 0 means “Out of Stock”.</span></li>
         </ul>
-        <div class="callout warn"><b>⚠ Heads-up:</b> <code>Business_Hours_Only</code> also runs during tests, so a test can pass at 2 PM and fail at 9 PM. Give the rule a bypass (for example a custom permission assigned in the test) so your tests don't depend on the clock.</div>
+        <div class="callout warn"><b>Heads-up:</b> <code>Business_Hours_Only</code> also runs during tests, so a test can pass at 2 PM and fail at 9 PM. Give the rule a bypass (for example a custom permission assigned in the test) so your tests don't depend on the clock.</div>
       </div>
       <div class="card code-card" data-codeset>
-        <div class="code-tabs" role="tablist">
-          <button class="code-tab" aria-selected="true" data-code="c-test" data-lang="apex">OrderTriggerHandlerTest · pattern</button>
-          <button class="copy" type="button">Copy</button>
+        <div class="code-tabs">
+          <button class="code-tab" aria-pressed="true" data-code="c-test" data-lang="apex" data-src="pattern" data-path="OrderTriggerHandlerTest.cls">Trigger test</button>
         </div>
+        <div class="code-cap"><span class="src"></span><span class="path"></span><button class="copy" type="button">Copy</button></div>
         <pre class="code"><code></code></pre>
       </div>
     </div>
@@ -841,7 +969,7 @@ footer { padding: 64px 0 48px; color: var(--muted); font-size: 14px; }
     <div class="eyebrow">How Salesforce saves a record</div>
     <h2 class="section-title">The order of execution</h2>
     <p class="section-lede">Every save follows the same fixed sequence. Most “why didn't my rule fire?” bugs come from misremembering it. Click each step.</p>
-    <div class="txn-band"><span>⟵ one database transaction: all of it succeeds, or none of it does ⟶</span><span class="line"></span><span>after commit</span></div>
+    <div class="txn-band"><span>One database transaction: all of it succeeds, or none of it does</span><span>Permanent</span></div>
     <div class="oe" id="oe"></div>
     <div class="card oe-detail" id="oeDetail"></div>
     <div class="oe-legend"><span class="chip db">Platform / database</span><span class="chip trigger">Apex trigger</span><span class="chip valid">Validation</span><span class="chip lwc">Visible to users</span></div>
@@ -866,42 +994,41 @@ footer { padding: 64px 0 48px; color: var(--muted); font-size: 14px; }
 
     <div class="bulk-grid">
       <div class="card bulk-col">
-        <h3>❌ Query inside the loop</h3>
+        <h3>Query inside the loop</h3>
         <div class="mini-code">for (Device_Order__c o : Trigger.new) {
   Device__c d = [SELECT … WHERE Id = :o.Device__c];
   d.Stock_Quantity__c -= o.Quantity__c;
   update d;
 }</div>
-        <div class="dots" id="dotsBad" aria-hidden="true"></div>
+        <div><div class="tag">Queries sent, one square each</div><div class="dots" id="dotsBad" aria-hidden="true"></div></div>
         <div class="lim"><div class="lim-head"><span>SOQL queries</span><b id="badSoql">1 / 100</b></div><div class="meter"><div class="m-fill" id="badSoqlBar"></div></div></div>
         <div class="lim"><div class="lim-head"><span>DML statements</span><b id="badDml">1 / 150</b></div><div class="meter"><div class="m-fill" id="badDmlBar"></div></div></div>
         <div class="verdict" id="badVerdict"></div>
       </div>
       <div class="card bulk-col">
-        <h3>✅ Collect, query once, update once</h3>
-        <div class="mini-code">Map&lt;Id, Decimal&gt; qty = …;      // 1. collect
-List&lt;Device__c&gt; ds = [SELECT …   // 2. one query
-  WHERE Id IN :qty.keySet()];
-for (Device__c d : ds) { … }      // 3. change in memory
-update ds;                         // 4. one DML</div>
-        <div class="dots" id="dotsGood" aria-hidden="true"></div>
+        <h3>Collect, query once, update once</h3>
+        <div class="mini-code">Map&lt;Id, Decimal&gt; qty = …;        // collect
+List&lt;Device__c&gt; ds =
+  [SELECT … WHERE Id IN :qty.keySet()]; // 1 query
+for (Device__c d : ds) { … }        // in memory
+update ds;                          // 1 DML</div>
+        <div><div class="tag">Queries sent, one square each</div><div class="dots" id="dotsGood" aria-hidden="true"></div></div>
         <div class="lim"><div class="lim-head"><span>SOQL queries</span><b id="goodSoql">1 / 100</b></div><div class="meter"><div class="m-fill" id="goodSoqlBar"></div></div></div>
         <div class="lim"><div class="lim-head"><span>DML statements</span><b id="goodDml">1 / 150</b></div><div class="meter"><div class="m-fill" id="goodDmlBar"></div></div></div>
-        <div class="verdict good"><span>✅</span><span><b>Flat cost.</b> 1 order or 200 orders cost the same: one query and one update.</span></div>
+        <div class="verdict good"><span>✓</span><span><b>Flat cost.</b> 1 order or 200 orders cost the same: one query and one update.</span></div>
       </div>
-      <div class="card bulk-col">
-        <h3>📂 This repo's <code style="font-size:.8em">OrderTrigger</code></h3>
-        <p style="font-size:14px;margin:0">The real trigger calls six handler methods. Each one collects first, then queries once:</p>
-        <div class="mini-code">before: calculateOrderTotals       1 SOQL
-        validateStockAvailability  1 SOQL
-        generateConfirmationNumbers –
-after:  updateDeviceStock          1 SOQL · 1 DML
-        sendOrderConfirmation      –
-        createAuditTrail           –
-        updateStockStatus          1 SOQL · 1 DML</div>
+    </div>
+
+    <div class="card repo-cost">
+      <table class="cost">
+        <thead><tr><th>When</th><th>Handler method</th><th class="nm">SOQL</th><th class="nm">DML</th></tr></thead>
+        <tbody><tr><td>Before</td><td><code>calculateOrderTotals</code></td><td class="nm">1</td><td class="nm">–</td></tr><tr><td>Before</td><td><code>validateStockAvailability</code></td><td class="nm">1</td><td class="nm">–</td></tr><tr><td>Before</td><td><code>generateConfirmationNumbers</code></td><td class="nm">–</td><td class="nm">–</td></tr><tr><td>After</td><td><code>updateDeviceStock</code></td><td class="nm">1</td><td class="nm">1</td></tr><tr><td>After</td><td><code>sendOrderConfirmation</code></td><td class="nm">–</td><td class="nm">–</td></tr><tr><td>After</td><td><code>createAuditTrail</code></td><td class="nm">–</td><td class="nm">–</td></tr><tr><td>After</td><td><code>updateStockStatus</code></td><td class="nm">1</td><td class="nm">1</td></tr></tbody>
+        <tfoot><tr><td colspan="2">Total for 1 to 200 orders</td><td class="nm">4</td><td class="nm">2</td></tr></tfoot>
+      </table>
+      <div class="side">
+        <div><h3>What this repo's <code>OrderTrigger</code> costs</h3><p style="margin:0">An insert calls seven handler methods. Each one collects first and then queries once, so the bill never grows with the batch. The <code>insert</code> itself adds one more DML.</p></div>
         <div class="lim"><div class="lim-head"><span>SOQL queries</span><b>4 / 100</b></div><div class="meter"><div class="m-fill" style="width:4%;background:var(--good)"></div></div></div>
-        <div class="lim"><div class="lim-head"><span>DML statements</span><b>2 / 150</b></div><div class="meter"><div class="m-fill" style="width:1.4%;background:var(--good)"></div></div></div>
-        <div class="verdict good"><span>✅</span><span><b>Bulk-safe:</b> 4 queries and 2 updates whether it's 1 order or 200. The <code>insert</code> that started it all adds one more DML to the same transaction.</span></div>
+        <div class="lim"><div class="lim-head"><span>DML statements, with the insert</span><b>3 / 150</b></div><div class="meter"><div class="m-fill" style="width:2%;background:var(--good)"></div></div></div>
       </div>
     </div>
   </div>
@@ -914,8 +1041,21 @@ after:  updateDeviceStock          1 SOQL · 1 DML
     <h2 class="section-title">Before or after? Insert or update?</h2>
     <p class="section-lede">A trigger can run at seven moments. Each one gives you different data and different powers. Click a cell to see what you can do there and whether this project uses it.</p>
     <div class="ctx-wrap">
-      <div class="card ctx-table"><div class="ctx-grid" id="ctxGrid"></div></div>
+      <div class="card ctx-table"><div class="ctx-grid" id="ctxGrid"></div><div class="callout"><b>Rule of thumb:</b> changing the record being saved? Use <b>before</b>. Changing any other record, or need the new Id? Use <b>after</b>.</div></div>
       <div class="card ctx-detail" id="ctxDetail"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════ BUG HUNT ═══════════════════════════ -->
+<section id="bugs" data-track>
+  <div class="wrap">
+    <div class="eyebrow">Bug hunt</div>
+    <h2 class="section-title">Five problems hiding in this repo</h2>
+    <p class="section-lede">These come from reading the real workflow code and metadata. Work out what goes wrong before you reveal the answer. Nothing here has been run in an org, so reproduce each one in a scratch org before you fix it.</p>
+    <div class="bugs">
+      <div class="card bug-list" id="bugList"></div>
+      <div class="card bug-detail" id="bugDetail"></div>
     </div>
   </div>
 </section>
@@ -925,7 +1065,7 @@ after:  updateDeviceStock          1 SOQL · 1 DML
   <div class="wrap">
     <div class="eyebrow">Check yourself</div>
     <h2 class="section-title">Quick quiz</h2>
-    <p class="section-lede">Eight questions, each with an explanation after you answer. Your best score is saved in this browser.</p>
+    <p class="section-lede">Ten questions, each with an explanation after you answer. The options are shuffled on every attempt. Your best score is saved in this browser.</p>
     <div class="quiz">
       <div class="card q-card" id="qCard"></div>
       <div class="card score-card">
@@ -934,10 +1074,11 @@ after:  updateDeviceStock          1 SOQL · 1 DML
             <circle cx="70" cy="70" r="60" fill="none" stroke="var(--surface-3)" stroke-width="12"/>
             <circle id="scoreArc" cx="70" cy="70" r="60" fill="none" stroke="var(--accent)" stroke-width="12" stroke-linecap="round" stroke-dasharray="377" stroke-dashoffset="377" style="transition:stroke-dashoffset .6s ease"/>
           </svg>
-          <div class="val" id="scoreVal">0/8</div>
+          <div class="val" id="scoreVal">0/10</div>
         </div>
         <p id="scoreMsg">Answer questions to fill the ring.</p>
         <p style="font-size:13px;color:var(--muted)" id="bestScore"></p>
+        <div class="review" id="review" hidden></div>
       </div>
     </div>
   </div>
@@ -949,17 +1090,17 @@ after:  updateDeviceStock          1 SOQL · 1 DML
   <div class="wrap">
     <div class="card foot-grid">
       <div>
-        <h4>🚀 Build it yourself: suggested order</h4>
+        <h4>Build it yourself: suggested order</h4>
         <ol>
-          <li>Read the four validation rules in <code>objects/Device_Order__c/validationRules</code> and break each one in a scratch org.</li>
+          <li>Read the seven validation rules in <code>objects/Device_Order__c/validationRules</code> and break each one in a scratch org.</li>
           <li>Follow <code>OrderTrigger</code> → <code>OrderTriggerHandler</code> with debug logs on. Match each log line to a simulator stage.</li>
-          <li>Build the missing roadmap pieces: low-stock alerts, stock history, and restoring stock on cancel.</li>
-          <li>Subscribe <code>inventoryDashboard</code> to a Platform Event so it refreshes live.</li>
+          <li>Fix the five bug hunt problems, writing a failing test for each one first.</li>
+          <li>Build the missing roadmap pieces: low-stock alerts, stock history, and a dashboard that refreshes from a Platform Event.</li>
           <li>Write the bulk test with 200 orders and aim for 90%+ coverage.</li>
         </ol>
       </div>
       <div>
-        <h4>📚 Related reading in this repo</h4>
+        <h4>Related reading in this repo</h4>
         <ol>
           <li><code>LEARNING_ENHANCEMENT_ROADMAP_ITEMIZED.md</code> · Phase 4.1</li>
           <li><code>ADVANCED_ORDER_WORKFLOW_DIAGRAM.md</code></li>
@@ -971,6 +1112,15 @@ after:  updateDeviceStock          1 SOQL · 1 DML
     </div>
   </div>
 </footer>
+
+<dialog class="gloss" id="gloss" aria-labelledby="glossTitle">
+  <div class="gloss-head">
+    <h2 id="glossTitle">Glossary</h2>
+    <button class="icon-btn" id="glossClose" aria-label="Close glossary"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button>
+    <input class="input" id="glossFilter" type="search" placeholder="Filter terms, for example SOQL" aria-label="Filter glossary terms" autocomplete="off">
+  </div>
+  <dl id="glossList"></dl>
+</dialog>
 
 <!-- ═══════════════════════════ CODE SAMPLES ═══════════════════════════ -->
 <script type="text/plain" id="c-vr-stock">
@@ -1142,6 +1292,8 @@ import { refreshApex } from '@salesforce/apex';
 import { subscribe, unsubscribe, onError } from 'lightning/empApi';
 import getDeviceStock from '@salesforce/apex/DashboardController.getDeviceStock';
 
+// Order__cTrigger publishes this event today. For Device_Order__c,
+// add a publish call to OrderTriggerHandler first.
 const CHANNEL = '/event/OrderStatusChangeEvent__e';
 
 export default class StockMonitor extends LightningElement {
@@ -1156,7 +1308,9 @@ export default class StockMonitor extends LightningElement {
         if (result.data) {
             this.devices = result.data.map((d) => ({
                 ...d,
-                pct: Math.round((d.Stock_Quantity__c / d.Capacity__c) * 100),
+                // a full bar means 4x the minimum level
+                pct: Math.min(100, Math.round(
+                    (d.Stock_Quantity__c / (d.Minimum_Stock_Level__c || 1)) * 25)),
                 isLow: d.Stock_Status__c !== 'In Stock'
             }));
             this.error = undefined;
@@ -1282,6 +1436,123 @@ private class OrderTriggerHandlerTest {
 }
 </script>
 
+<script type="text/plain" id="b1">
+// OrderTrigger: runs on before insert AND before update
+OrderTriggerHandler.validateStockAvailability(Trigger.new);
+
+// OrderTriggerHandler.validateStockAvailability()
+if (order.Quantity__c > device.Stock_Quantity__c) {
+    order.addError('Insufficient stock for ' + device.Name + ...);
+}
+</script>
+<script type="text/plain" id="b1f">
+// Pass Trigger.oldMap and only check the EXTRA units being requested
+Decimal alreadyTaken = 0;
+if (oldMap != null) {
+    Device_Order__c old = oldMap.get(order.Id);
+    if (old.Device__c == order.Device__c && old.Quantity__c != null) {
+        alreadyTaken = old.Quantity__c;
+    }
+}
+if (order.Quantity__c - alreadyTaken > device.Stock_Quantity__c) {
+    order.addError('Insufficient stock for ' + device.Name);
+}
+</script>
+<script type="text/plain" id="b2">
+// validateStockAvailability(): checks each order on its own
+for (Device_Order__c order : orders) {
+    Device__c device = deviceMap.get(order.Device__c);
+    if (order.Quantity__c > device.Stock_Quantity__c) {
+        order.addError(...);
+    }
+}
+
+// updateDeviceStock(): runs later, after the save
+device.Stock_Quantity__c -= stockReductions.get(device.Id);
+if (device.Stock_Quantity__c < 0) {
+    device.Stock_Quantity__c = 0;
+}
+</script>
+<script type="text/plain" id="b2f">
+// Keep a running balance while looping through the batch
+Map<Id, Decimal> remaining = new Map<Id, Decimal>();
+for (Device__c d : deviceMap.values()) {
+    remaining.put(d.Id, d.Stock_Quantity__c);
+}
+for (Device_Order__c order : orders) {
+    if (order.Quantity__c == null || !remaining.containsKey(order.Device__c)) {
+        continue;
+    }
+    Decimal left = remaining.get(order.Device__c);
+    if (order.Quantity__c > left) {
+        order.addError('Only ' + left + ' left for this batch');
+    } else {
+        remaining.put(order.Device__c, left - order.Quantity__c);
+    }
+}
+</script>
+<script type="text/plain" id="b3">
+// after update: what happens when Status__c becomes 'Cancelled'
+for (Device_Order__c order : statusChangedOrders) {
+    System.debug('Order status changed: ' + order.Id +
+                ' from ' + oldOrderMap.get(order.Id).Status__c +
+                ' to ' + order.Status__c);
+}
+
+// adjustStockLevels() only acts when the quantity changed
+if (oldOrder.Quantity__c != newOrder.Quantity__c) { ... }
+</script>
+<script type="text/plain" id="b3f">
+// In adjustStockLevels(): a cancelled order holds zero units
+private static Decimal held(Device_Order__c o) {
+    return o.Status__c == 'Cancelled' || o.Quantity__c == null
+        ? 0 : o.Quantity__c;
+}
+
+// ...then, inside the loop, replace the quantity comparison:
+Decimal giveBack = held(oldOrder) - held(newOrder);
+if (giveBack != 0) {
+    Decimal soFar = stockAdjustments.containsKey(newOrder.Device__c)
+        ? stockAdjustments.get(newOrder.Device__c) : 0;
+    stockAdjustments.put(newOrder.Device__c, soFar + giveBack);
+}
+</script>
+<script type="text/plain" id="b4">
+/* Flow: Device_Stock_Status_Before_Save (active, runs on every Device__c save) */
+IF(Stock_Quantity__c <= 0, "Out of Stock",
+IF(Stock_Quantity__c <= Minimum_Stock_Level__c, "Low Stock",
+IF(Stock_Quantity__c <= Reorder_Point__c, "Reorder Soon", "In Stock")))
+
+/* Stock_Status__c is a RESTRICTED picklist with these values:
+   In Stock, Low Stock, Out of Stock */
+</script>
+<script type="text/plain" id="b4f">
+/* 1. Add "Reorder Soon" to the Stock_Status__c picklist values.
+
+   2. Pick ONE owner for the field. The Flow already runs on every
+      Device__c save, so updateStockStatus() can be deleted.
+      That also saves 1 SOQL query and 1 DML statement per order. */
+</script>
+<script type="text/plain" id="b5">
+/* Business_Hours_Only (active) */
+OR(HOUR(NOW()) < 9, HOUR(NOW()) > 17)
+
+/* Error: "Orders can only be placed during business hours
+   (9 AM - 5 PM)..." */
+</script>
+<script type="text/plain" id="b5f">
+/* TIMEVALUE gives HOUR a Time, but always in GMT.
+   Example for an org on UTC-5: 9 AM to 5 PM local is 14:00 to 22:00 GMT. */
+AND(
+    ISNEW(),
+    NOT($Permission.Bypass_Business_Hours),
+    OR(
+        HOUR(TIMEVALUE(NOW())) < 14,
+        HOUR(TIMEVALUE(NOW())) >= 22
+    )
+)
+</script>
+
 <!-- ═══════════════════════════ APP ═══════════════════════════ -->
 <script>
 (() => {
@@ -1292,6 +1563,7 @@ const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = (n) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(n);
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const ico = (n) => `<svg class="i" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 const store = {
   get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage unavailable */ } }
@@ -1299,9 +1571,6 @@ const store = {
 
 /* ───────────── Theme ───────────── */
 const root = document.documentElement;
-const savedTheme = store.get('owe-theme', null);
-if (savedTheme) root.dataset.theme = savedTheme;
-else if (window.matchMedia('(prefers-color-scheme: light)').matches) root.dataset.theme = 'light';
 $('#themeBtn').addEventListener('click', () => {
   const next = root.dataset.theme === 'light' ? 'dark' : 'light';
   root.dataset.theme = next;
@@ -1321,7 +1590,11 @@ const io = new IntersectionObserver((entries) => {
   entries.forEach((e) => {
     if (!e.isIntersecting) return;
     const id = e.target.id;
-    $$('.nav-links a').forEach((a) => a.classList.toggle('active', a.dataset.sec === id));
+    $$('.nav-links a').forEach((a) => {
+      const on = a.dataset.sec === id;
+      a.classList.toggle('active', on);
+      if (on) { a.setAttribute('aria-current', 'true'); a.parentElement.scrollTo({ left: a.offsetLeft - a.parentElement.offsetLeft - 16 }); } else a.removeAttribute('aria-current');
+    });
     if (!visited.has(id)) { visited.add(id); store.set('owe-visited', [...visited]); paintProgress(); }
   });
 }, { rootMargin: '-40% 0px -55% 0px' });
@@ -1332,7 +1605,7 @@ paintProgress();
 const KEYWORDS = {
   apex: 'trigger on before after insert update delete undelete if else for while return new public private protected static void class with sharing without list set map string integer decimal boolean id select from where in and or not limit order by asc desc null true false try catch throw final this istest testsetup user_mode',
   js: 'import export default class extends const let var if else for return new this async await from of try catch true false null undefined get',
-  formula: 'and or not isblank hour now timevalue today ispickval',
+  formula: 'and or not isblank hour now timevalue today ispickval if isnew restricted',
   html: ''
 };
 const RE_CODE = /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|('(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"|`(?:[^`\\]|\\.)*`)|(@[A-Za-z]+|\$[A-Za-z]+(?=\.))|(\b\d+(?:\.\d+)?\b)|([A-Za-z_$][\w$]*)/g;
@@ -1375,7 +1648,12 @@ $$('[data-codeset]').forEach((set) => {
   let current = tabs[0];
   const show = (tab) => {
     current = tab;
-    tabs.forEach((t) => t.setAttribute('aria-selected', String(t === tab)));
+    tabs.forEach((t) => t.setAttribute('aria-pressed', String(t === tab)));
+    const src = $('.src', set);
+    src.textContent = tab.dataset.src === 'repo' ? 'From this repo' : 'Pattern';
+    src.classList.toggle('pattern', tab.dataset.src !== 'repo');
+    $('.path', set).textContent = tab.dataset.path;
+    $('pre', set).scrollTop = 0;
     codeEl.innerHTML = highlight(codeText(tab.dataset.code), tab.dataset.lang);
   };
   tabs.forEach((t) => t.addEventListener('click', () => show(t)));
@@ -1399,6 +1677,7 @@ function selectTab(name) {
   ddTabs.forEach((t) => {
     const on = t.id === `tab-${name}`;
     t.setAttribute('aria-selected', String(on));
+    t.tabIndex = on ? 0 : -1;
     const panel = document.getElementById(t.getAttribute('aria-controls'));
     panel.hidden = !on;
     panel.classList.toggle('active', on);
@@ -1412,18 +1691,24 @@ ddTabs.forEach((t, i) => {
     next.focus(); next.click();
   });
 });
-$$('[data-goto]').forEach((b) => b.addEventListener('click', () => {
-  selectTab(b.dataset.goto);
-  document.getElementById('deep-dive').scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' });
-}));
+function goTo(target) {           // a deep-dive tab name, or "#section"
+  const section = target[0] === '#' ? target.slice(1) : 'deep-dive';
+  if (target[0] !== '#') selectTab(target);
+  document.getElementById(section).scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' });
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-goto]');
+  if (b) goTo(b.dataset.goto);
+});
+selectTab('validation');
 
 /* ═════════════════════════ SIMULATOR ═════════════════════════ */
 const DEVICE_SEED = [
-  { id: 'a01LAP', name: 'Laptop Pro 14', icon: '💻', price: 1299, stock: 20, cap: 30, min: 5 },
-  { id: 'a01PHN', name: 'Smartphone X', icon: '📱', price: 899, stock: 35, cap: 40, min: 8 },
-  { id: 'a01MON', name: 'UltraWide Monitor', icon: '🖥️', price: 449, stock: 9, cap: 20, min: 6 },
-  { id: 'a01HDS', name: 'Studio Headset', icon: '🎧', price: 199, stock: 3, cap: 25, min: 4 },
-  { id: 'a01WTC', name: 'Smart Watch', icon: '⌚', price: 349, stock: 0, cap: 20, min: 3 }
+  { id: 'a01LAP', name: 'Laptop Pro 14', icon: 'laptop', price: 1299, stock: 20, cap: 30, min: 5 },
+  { id: 'a01PHN', name: 'Smartphone X', icon: 'phone', price: 899, stock: 35, cap: 40, min: 8 },
+  { id: 'a01MON', name: 'UltraWide Monitor', icon: 'monitor', price: 449, stock: 9, cap: 20, min: 6 },
+  { id: 'a01HDS', name: 'Studio Headset', icon: 'headset', price: 199, stock: 3, cap: 25, min: 4 },
+  { id: 'a01WTC', name: 'Smart Watch', icon: 'watch', price: 349, stock: 0, cap: 20, min: 3 }
 ];
 const statusOf = (d) => (d.stock === 0 ? 'Out of Stock' : d.stock <= d.min ? 'Low Stock' : 'In Stock');
 const statusTone = (s) => (s === 'In Stock' ? 'good' : s === 'Low Stock' ? 'warning' : 'critical');
@@ -1445,7 +1730,7 @@ const fDevice = $('#fDevice'), fQty = $('#fQty'), fHour = $('#fHour'), fCustomer
 function fillDeviceSelect() {
   const keep = fDevice.value;
   fDevice.innerHTML = '<option value="">— Select a device —</option>' +
-    db.devices.map((d) => `<option value="${d.id}">${d.icon} ${esc(d.name)} · ${money(d.price)} · ${d.stock} in stock</option>`).join('');
+    db.devices.map((d) => `<option value="${d.id}">${esc(d.name)} (${d.stock} left)</option>`).join('');
   fDevice.value = keep === undefined ? 'a01LAP' : keep;
 }
 fillDeviceSelect();
@@ -1459,16 +1744,18 @@ function updateFormHints() {
   const q = Number(fQty.value);
   $('#estTotal').textContent = d && q > 0 ? money(d.price * q) : '—';
 }
-[fDevice, fQty, fHour].forEach((el) => el.addEventListener('input', updateFormHints));
+function markPreset(name) { $$('[data-preset]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.preset === name))); }
+[fDevice, fQty, fHour, fBypass].forEach((el) => el.addEventListener('input', () => { markPreset(null); updateFormHints(); }));
 $$('[data-qty]').forEach((b) => b.addEventListener('click', () => {
   fQty.value = (Number(fQty.value) || 0) + Number(b.dataset.qty);
+  markPreset(null);
   updateFormHints();
 }));
 updateFormHints();
 
 const PRESETS = {
   happy:    { device: 'a01LAP', qty: 2, hour: 14, bypass: false, customer: 'Ada Lovelace' },
-  low:      { device: 'a01MON', qty: 4, hour: 11, bypass: false, customer: 'Grace Hopper' },
+  low:      { device: 'a01MON', qty: 5, hour: 11, bypass: false, customer: 'Grace Hopper' },
   oversell: { device: 'a01HDS', qty: 10, hour: 15, bypass: false, customer: 'Alan Turing' },
   night:    { device: 'a01PHN', qty: 1, hour: 21, bypass: false, customer: 'Night Owl Ltd' },
   api:      { device: '', qty: 0, hour: 10, bypass: true, customer: 'Nightly import job' }
@@ -1477,6 +1764,7 @@ $$('[data-preset]').forEach((b) => b.addEventListener('click', () => {
   if (running) return;
   const p = PRESETS[b.dataset.preset];
   fDevice.value = p.device; fQty.value = p.qty; fHour.value = p.hour; fBypass.checked = p.bypass; fCustomer.value = p.customer;
+  markPreset(b.dataset.preset);
   updateFormHints();
   runOrder();
 }));
@@ -1503,11 +1791,33 @@ function log(msg, level = 'info') {
 function resetConsole() { consoleEl.innerHTML = ''; t0 = performance.now(); log('Ready. Waiting for an order…', 'dim'); }
 resetConsole();
 
+/* Log / Orders / Alerts tabs */
+const sideTabs = $$('.side-tab');
+function selectSide(name) {
+  sideTabs.forEach((t) => {
+    const on = t.id === `st-${name}`;
+    t.setAttribute('aria-selected', String(on));
+    t.tabIndex = on ? 0 : -1;
+    document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+  });
+  if (name === 'log') consoleEl.scrollTop = consoleEl.scrollHeight;
+}
+sideTabs.forEach((t, i) => {
+  t.addEventListener('click', () => selectSide(t.id.slice(3)));
+  t.addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    const next = sideTabs[(i + (e.key === 'ArrowRight' ? 1 : sideTabs.length - 1)) % sideTabs.length];
+    next.focus(); next.click();
+  });
+});
+
 /* Dashboard render */
 function flashKpi(id) { const el = document.getElementById(id); el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 900); }
 function renderDashboard(changed = {}) {
   const saved = ui.orders.length;
-  const revenue = ui.orders.reduce((s, o) => s + o.total, 0);
+  const revenue = ui.orders.filter((o) => o.status !== 'Cancelled').reduce((s, o) => s + o.total, 0);
+  $('#ctOrders').textContent = saved;
+  $('#ctAlerts').textContent = ui.alerts.length;
   $('#kOrders .k-val').textContent = saved;
   $('#kRevenue .k-val').textContent = money(revenue);
   $('#kRejected .k-val').textContent = ui.rejected;
@@ -1521,7 +1831,7 @@ function renderDashboard(changed = {}) {
     const pct = Math.max(0, Math.min(100, (d.stock / d.cap) * 100));
     const color = tone === 'good' ? 'var(--good)' : tone === 'warning' ? 'var(--warning)' : 'var(--critical)';
     return `<div class="inv-row" title="${esc(d.name)}: ${d.stock} of ${d.cap} capacity, minimum ${d.min}">
-      <span class="i-ico" aria-hidden="true">${d.icon}</span>
+      <span class="i-ico" >${ico(d.icon)}</span>
       <span class="i-name">${esc(d.name)}</span>
       <span class="i-qty">${d.stock} <span class="status-pill ${tone}">${statusIcon(d.status)} ${d.status}</span></span>
       <div class="meter" role="img" aria-label="${esc(d.name)} stock ${d.stock} of ${d.cap}">
@@ -1538,12 +1848,51 @@ function renderDashboard(changed = {}) {
     : '<div class="empty">No alerts yet. Try “Trigger low stock”.</div>';
 
   $('#feed').innerHTML = ui.orders.length
-    ? ui.orders.slice(-4).reverse().map((o) => `<li>
+    ? ui.orders.map((o, i) => ({ ...o, i })).slice(-6).reverse().map((o) => `<li>
         <span class="f-no">${esc(o.conf)}</span><span class="f-amt">${money(o.total)}</span>
-        <span class="f-meta">${esc(o.customer)} · ${o.qty}× ${esc(o.device)}</span><span class="f-meta">${o.status}</span></li>`).join('')
-    : '<li class="empty" style="background:none;border:0;padding:0;display:block">No orders yet.</li>';
+        <span class="f-meta">${esc(o.customer)} · ${o.qty}× ${esc(o.device)}</span><span class="f-meta">${o.status}</span>
+        ${o.status === 'Pending' ? `<div class="feed-actions"><button class="btn" data-order="${o.i}" data-status="Shipped">Ship<span class="sr-only"> order ${esc(o.conf)}</span></button><button class="btn" data-order="${o.i}" data-status="Cancelled">Cancel<span class="sr-only"> order ${esc(o.conf)}</span></button></div>` : ''}</li>`).join('')
+    : '<li class="empty" style="background:none;border:0;padding:0;display:block">No orders yet. Place one, then ship or cancel it here.</li>';
 }
 renderDashboard();
+
+/* Editing a saved order: the before/after UPDATE path */
+function updateOrder(i, status) {
+  if (running) return;
+  const o = db.orders[i];
+  const dev = db.devices.find((d) => d.name === o.device);
+  const hour = Number(fHour.value);
+  const note = $('#feedNote');
+  const show = (tone, html) => { note.hidden = false; note.className = `feed-note ${tone}`; note.innerHTML = html; };
+  const verb = status === 'Shipped' ? 'ship' : 'cancel';
+  log(`DML_BEGIN [Update] Device_Order__c ${o.conf} · Status__c → ${status}`, 'info');
+  log('CODE_UNIT_STARTED OrderTrigger trigger event BeforeUpdate', 'dim');
+  if (o.qty > dev.stock) {
+    log(`addError: Insufficient stock for ${dev.name}. Available: ${dev.stock}, Requested: ${o.qty}`, 'err');
+    log('ROLLBACK · no changes saved', 'err');
+    show('err', `<b>You can't ${verb} this order.</b> The before-update trigger checked all ${o.qty} units again, but only ${dev.stock} ${dev.stock === 1 ? 'is' : 'are'} left because this order already took its share. <button class="link" data-goto="#bugs" data-bug="0">See this bug</button>`);
+    return;
+  }
+  if (hour < 9 || hour > 17) {
+    log('VALIDATION_RULE Business_Hours_Only → FAIL', 'err');
+    log('ROLLBACK · no changes saved', 'err');
+    show('err', `<b>Blocked by Business_Hours_Only.</b> Validation rules run on updates too, and it is ${pad(hour)}:00. Move the time slider and try again. <button class="link" data-goto="#bugs" data-bug="4">See this bug</button>`);
+    return;
+  }
+  o.status = status;
+  log('CODE_UNIT_STARTED OrderTrigger trigger event AfterUpdate', 'dim');
+  log(`handleStatusChanges · Pending → ${status}`, 'ok');
+  log(`adjustStockLevels · quantity unchanged, ${dev.name} stays at ${dev.stock}`, status === 'Cancelled' ? 'warn' : 'dim');
+  log('COMMIT ✓', 'ok');
+  ui = clone(db);
+  renderDashboard();
+  if (status === 'Cancelled') show('warn', `<b>Cancelled, but the stock didn't come back.</b> ${esc(dev.name)} still shows ${dev.stock}, and those ${o.qty} units are lost. <button class="link" data-goto="#bugs" data-bug="2">See this bug</button>`);
+  else show('', `<b>Shipped.</b> The update ran the trigger again, passed every check and left stock at ${dev.stock}.`);
+}
+$('#feed').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-order]');
+  if (b) updateOrder(Number(b.dataset.order), b.dataset.status);
+});
 
 /* Stage definitions */
 const STAGES = [
@@ -1571,42 +1920,49 @@ const STAGES = [
   { id: 'notify', n: 8, title: 'After trigger: confirmation + audit', chip: ['trigger', 'Trigger'], sub: 'sendOrderConfirmation() and createAuditTrail().',
     explain: 'Today these methods write to the debug log. The roadmap version sends a real email and stores an audit record. Emails are only actually sent if the transaction commits.',
     code: 'sendOrderConfirmation(Trigger.new); createAuditTrail(Trigger.new);' },
-  { id: 'commit', n: 9, title: 'Commit → dashboard refreshes', chip: ['lwc', 'LWC'], sub: 'The transaction commits, an event is published, and the dashboard updates.',
-    explain: 'Everything succeeded, so the transaction commits. Post-commit work happens now: emails go out and Platform Events are delivered. The subscribed dashboard calls refreshApex() and redraws.',
-    code: "subscribe('/event/OrderStatusChangeEvent__e', -1, () => refreshApex(this.wired));" }
+  { id: 'commit', n: 9, title: 'Commit → dashboard refreshes', chip: ['lwc', 'LWC'], sub: 'The change becomes permanent, and the dashboard can show it.',
+    explain: 'Everything succeeded, so the transaction commits. Post-commit work happens now, such as emails and Platform Events. This simulator refreshes the dashboard for you. In the repo, that live link for Device_Order__c is still to be built.',
+    code: 'refreshApex(this.wiredStock);  // asks @wire for fresh data' }
 ];
 
 const pipelineEl = $('#pipeline');
-pipelineEl.insertAdjacentHTML('beforeend', STAGES.map((s) => `
+pipelineEl.innerHTML = STAGES.map((s) => `
   <li class="stage" data-id="${s.id}" data-state="idle">
-    <div class="stage-dot"><span>${s.n}</span></div>
+    <div class="stage-dot" aria-hidden="true">${s.n}</div>
     <div class="stage-body">
-      <div class="stage-head"><span class="stage-title">${s.title}</span><span class="chip ${s.chip[0]}">${s.chip[1]}</span><span class="stage-status"></span></div>
-      <div class="stage-sub">${s.sub}</div>
-      <div class="stage-detail"></div>
+      <button class="stage-head" aria-expanded="false" aria-controls="sm-${s.id}">${ico('chev')}<span class="stage-title">${s.title}</span><span class="chip ${s.chip[0]}">${s.chip[1]}</span><span class="stage-status"></span></button>
+      <div class="stage-more" id="sm-${s.id}"><div class="stage-sub">${s.sub}</div><div class="stage-detail"></div></div>
     </div>
-  </li>`).join(''));
+  </li>`).join('');
 
-const STATUS_LABEL = { active: '● Running', pass: '✓ Passed', fail: '✕ Failed', skip: '– Skipped', bypass: '↷ Bypassed', idle: '' };
+const STATUS_LABEL = { active: 'Running', pass: '✓ Passed', fail: '✕ Failed', skip: 'Not reached', bypass: 'Bypassed', idle: '' };
+const stageEl = (id) => $(`.stage[data-id="${id}"]`, pipelineEl);
+function openStage(id) {            // one stage open at a time keeps the pipeline short
+  $$('.stage', pipelineEl).forEach((el) => {
+    const on = el.dataset.id === id;
+    el.classList.toggle('open', on);
+    $('.stage-head', el).setAttribute('aria-expanded', String(on));
+  });
+}
 function setStage(id, state, detailHtml) {
-  const el = $(`.stage[data-id="${id}"]`, pipelineEl);
+  const el = stageEl(id);
   el.dataset.state = state;
   $('.stage-status', el).textContent = STATUS_LABEL[state] || '';
-  const det = $('.stage-detail', el);
-  if (detailHtml !== undefined) { det.innerHTML = detailHtml; det.classList.toggle('open', !!detailHtml); }
-  // progress rail
-  const idx = STAGES.findIndex((s) => s.id === id);
-  const stagesEls = $$('.stage', pipelineEl);
-  const target = stagesEls[idx];
-  const top = stagesEls[0].offsetTop + 18;
-  $('#railFill').style.height = `${Math.max(0, target.offsetTop + 20 - top)}px`;
+  if (detailHtml !== undefined) $('.stage-detail', el).innerHTML = detailHtml;
 }
 function resetPipeline() {
   STAGES.forEach((s) => setStage(s.id, 'idle', ''));
-  $('#railFill').style.height = '0px';
+  openStage(null);
   $('#result').className = 'result';
 }
+$$('.stage-head', pipelineEl).forEach((b) => b.addEventListener('click', () => {
+  const el = b.closest('.stage');
+  const wasOpen = el.classList.contains('open');
+  openStage(wasOpen ? null : el.dataset.id);
+  if (!running && !wasOpen) narrate(STAGES.find((s) => s.id === el.dataset.id));
+}));
 
+const STAGE_CODE = { ui: 'lwc', before: 'triggers', rules: 'validation', stock: 'stock', status: 'stock', notify: 'triggers', commit: 'lwc' };
 function narrate(stage, extra) {
   const nar = $('#narrator');
   nar.style.setProperty('--nc', `var(--p-${{ lwc: 'lwc', db: 'db', trigger: 'trigger', valid: 'valid', stock: 'stock' }[stage.chip[0]]})`);
@@ -1615,6 +1971,7 @@ function narrate(stage, extra) {
   $('#nTitle').textContent = stage.title;
   $('#nText').textContent = extra || stage.explain;
   const code = $('#nCode'); code.hidden = false; code.textContent = stage.code;
+  const go = $('#nGoto'); go.hidden = !STAGE_CODE[stage.id]; go.dataset.goto = STAGE_CODE[stage.id] || '';
 }
 
 /* Run control */
@@ -1672,7 +2029,7 @@ function stageLogic(id, ctx) {
         rows.push(li(true, `calculateOrderTotals: ${money(dev.price)} × ${input.qty} = <b>${money(ctx.order.Total_Price__c)}</b>`));
         log(`SOQL_EXECUTE · Device__c Price__c → ${dev.price}`, 'dim');
       } else {
-        rows.push(li(null, 'calculateOrderTotals: no device, so it skips'));
+        rows.push(li(null, 'calculateOrderTotals: device or quantity missing, so it skips'));
       }
       if (dev && input.qty > dev.stock) {
         const msg = `Insufficient stock for ${dev.name}. Available: ${dev.stock}, Requested: ${input.qty}`;
@@ -1681,7 +2038,7 @@ function stageLogic(id, ctx) {
         return { state: 'fail', html: '<ul>' + rows.join('') + '</ul>',
           fail: { title: 'Rejected by the before trigger', text: `“${msg}”. Apex caught the oversell before the validation rules even ran. The transaction rolls back and stock is untouched.` } };
       }
-      rows.push(li(true, `validateStockAvailability: ${dev ? `${input.qty} ≤ ${dev.stock} in stock` : 'no device, so it skips'}`));
+      rows.push(li(true, `validateStockAvailability: ${!dev ? 'no device, so it skips' : input.qty == null ? 'no quantity, so nothing to compare' : `${input.qty} ≤ ${dev.stock} in stock`}`));
       const now = new Date();
       ctx.order.Confirmation_Number__c = `ORD-${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}-${pad(input.hour)}${pad(now.getMinutes())}${pad(now.getSeconds())}-${String(Math.floor(Math.random() * 1000)).padStart(3, '0')}`;
       rows.push(li(true, `generateConfirmationNumbers → <code>${ctx.order.Confirmation_Number__c}</code>`));
@@ -1743,8 +2100,8 @@ function stageLogic(id, ctx) {
     }
     case 'commit': {
       log('CUMULATIVE_LIMIT_USAGE · SOQL 4/100 · DML 3/150', 'dim');
-      log('COMMIT ✓ · OrderStatusChangeEvent__e delivered → dashboard refresh', 'ok');
-      return { state: 'pass', html: `<ul>${li(true, 'Transaction committed')}${li(true, 'Event delivered → <code>refreshApex()</code>')}</ul>` };
+      log('COMMIT ✓ · dashboard refreshed', 'ok');
+      return { state: 'pass', html: `<ul>${li(true, 'Transaction committed')}${li(true, 'Dashboard re-read the data')}</ul>` };
     }
     default: return { state: 'pass', html: '' };
   }
@@ -1771,13 +2128,17 @@ async function runOrder() {
   const ctx = { input, device: db.devices.find((d) => d.id === input.deviceId) || null, order: null };
   log(`New order: ${input.qty ?? '∅'} × ${ctx.device ? ctx.device.name : '(no device)'} at ${pad(input.hour)}:00 GMT`, 'info');
 
-  $('#simulator').scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+  const smooth = { behavior: reduceMotion ? 'auto' : 'smooth' };
+  selectSide('log');
+  $('#feedNote').hidden = true;
+  $(window.innerWidth <= 900 ? '.col-pipe' : '.sim').scrollIntoView({ ...smooth, block: 'start' });
 
   let failure = null;
   for (let i = 0; i < STAGES.length; i++) {
     const s = STAGES[i];
     if (myRun !== runId) return;
     setStage(s.id, 'active');
+    openStage(s.id);
     narrate(s);
     await wait(myRun);
     if (myRun !== runId) return;
@@ -1798,7 +2159,7 @@ async function runOrder() {
     db.rejected += 1;
     ui.rejected = db.rejected;
     log('ROLLBACK · no changes saved', 'err');
-    $('#rIco').textContent = '⛔';
+    $('#rIco').innerHTML = `<span class="no">${ico('ban')}</span>`;
     $('#rTitle').textContent = failure.title;
     $('#rText').textContent = failure.text;
     result.className = 'result show err';
@@ -1809,9 +2170,9 @@ async function runOrder() {
     if (ctx.alert) db.alerts.push(ctx.alert);
     ui = clone(db);
     renderDashboard({ order: true, alert: !!ctx.alert });
-    $('#rIco').textContent = '🎉';
+    $('#rIco').innerHTML = `<span class="yes">${ico('check')}</span>`;
     $('#rTitle').textContent = `Order ${o.Confirmation_Number__c} saved: ${money(o.Total_Price__c)}`;
-    $('#rText').textContent = `${ctx.device.name} stock went ${ctx.stockBefore} → ${ctx.device.stock}${ctx.alert ? `, and it is now “${ctx.device.status}”, so an alert was raised` : ''}. The dashboard refreshed only after commit.`;
+    $('#rText').textContent = `${ctx.device.name} stock went ${ctx.stockBefore} → ${ctx.device.stock}${ctx.alert ? `, and it is now “${ctx.device.status}”, so an alert was raised` : ''}. The dashboard refreshed only after commit. Next, open the Orders tab and try to ship it.`;
     result.className = 'result show ok';
     $('#nStep').textContent = 'DONE';
   }
@@ -1821,6 +2182,7 @@ async function runOrder() {
   running = false;
   $('#runBtn').disabled = false;
   $$('[data-preset]').forEach((b) => { b.disabled = false; });
+  result.scrollIntoView({ ...smooth, block: 'nearest' });
 }
 $('#runBtn').addEventListener('click', runOrder);
 $('#resetBtn').addEventListener('click', () => {
@@ -1833,9 +2195,10 @@ $('#resetBtn').addEventListener('click', () => {
   db = freshState(); ui = clone(db);
   fillDeviceSelect(); fDevice.value = 'a01LAP'; updateFormHints();
   resetPipeline(); resetConsole(); renderDashboard();
-  $('#nStep').textContent = 'READY'; $('#nChip').hidden = true; $('#nCode').hidden = true;
+  $('#nStep').textContent = 'READY'; $('#nChip').hidden = true; $('#nCode').hidden = true; $('#nGoto').hidden = true;
+  $('#feedNote').hidden = true; markPreset(null); selectSide('log');
   $('#nTitle').textContent = 'Inventory reset. Pick a scenario or press “Place order”.';
-  $('#nText').textContent = 'Each stage lights up as the order reaches it. This box explains what that stage is doing, in plain English.';
+  $('#nText').textContent = 'This box explains each stage in plain English as the order reaches it. You can also open any stage below to see what it did.';
   $('#narrator').style.removeProperty('--nc');
 });
 
@@ -1848,7 +2211,7 @@ const OE = [
   { t: 'Save (uncommitted)', lane: 'db', body: 'The record is written and gets an Id, but nothing is committed. Other users cannot see it yet, and everything can still roll back.', ex: 'From here on <code>Trigger.new</code> records have Ids.' },
   { t: 'After triggers', lane: 'trigger', body: 'Your <code>after insert/update</code> triggers run. <code>Trigger.new</code> is read-only now, so use this step to change other records or to publish events.', ex: '<code>updateDeviceStock()</code> and <code>updateStockStatus()</code> update <code>Device__c</code> here.' },
   { t: 'Flows & automation', lane: 'db', body: 'Assignment rules, auto-response rules, after-save record-triggered Flows, entitlement processes and roll-up summaries run. Any of them can update records again, which can fire triggers again.', ex: 'This re-entry is why recursion guards exist.' },
-  { t: 'Commit & post-commit', lane: 'lwc', body: 'The transaction commits, so all changes become visible at once. Only then does post-commit work run: emails are sent, Platform Events (published after commit, the default) are delivered and async jobs start.', ex: 'The dashboard refreshes here, so it never shows an order that later rolled back.' }
+  { t: 'Commit & post-commit', lane: 'lwc', body: 'The transaction commits, so all changes become visible at once. Only then does post-commit work run: emails are sent, Platform Events (published after commit, the default) are delivered and async jobs start.', ex: 'A dashboard that reads after this point never shows an order that later rolled back.' }
 ];
 const oeEl = $('#oe');
 oeEl.innerHTML = OE.map((s, i) => `<button class="oe-step" style="--lc:var(--p-${s.lane})" data-i="${i}" aria-pressed="false"><span class="n">0${i + 1}</span><span class="t">${s.t}</span><span class="lane"></span></button>`).join('');
@@ -1857,7 +2220,7 @@ function showOE(i) {
   const s = OE[i];
   $('#oeDetail').innerHTML = `<div><span class="chip ${s.lane}">${{ db: 'Platform / database', trigger: 'Apex trigger', valid: 'Validation', lwc: 'Visible to users' }[s.lane]}</span>
     <h3 style="margin-top:10px">${i + 1}. ${s.t}</h3><p>${s.body}</p><p style="margin:0"><b>In this app:</b> ${s.ex}</p></div>
-    <div style="display:flex;gap:8px"><button class="btn sm" data-oe="${Math.max(0, i - 1)}" ${i === 0 ? 'disabled' : ''}>◂ Prev</button><button class="btn sm primary" data-oe="${Math.min(OE.length - 1, i + 1)}" ${i === OE.length - 1 ? 'disabled' : ''}>Next ▸</button></div>`;
+    <div style="display:flex;gap:8px"><button class="btn sm" data-oe="${Math.max(0, i - 1)}" ${i === 0 ? 'disabled' : ''}>Previous</button><button class="btn sm primary" data-oe="${Math.min(OE.length - 1, i + 1)}" ${i === OE.length - 1 ? 'disabled' : ''}>Next</button></div>`;
   $$('[data-oe]', $('#oeDetail')).forEach((b) => b.addEventListener('click', () => showOE(Number(b.dataset.oe))));
 }
 $$('.oe-step', oeEl).forEach((b) => b.addEventListener('click', () => showOE(Number(b.dataset.i))));
@@ -1875,7 +2238,7 @@ function paintBulk() {
   const blewUp = soql > 100;
   const soqlPct = Math.min(100, (soqlShown / 100) * 100);
   const dmlPct = Math.min(100, ((blewUp ? 100 : dml) / 150) * 100);
-  $('#badSoql').textContent = `${soqlShown}${blewUp ? ' 💥' : ''} / 100`;
+  $('#badSoql').textContent = `${soqlShown}${blewUp ? ' ✕' : ''} / 100`;
   $('#badDml').textContent = `${blewUp ? 100 : dml} / 150`;
   const st = tone(blewUp ? 100 : soqlPct);
   $('#badSoqlBar').style.cssText = `width:${soqlPct}%;background:${toneColor[st]}`;
@@ -1939,6 +2302,102 @@ function showCtx(key) {
 $$('.ctx-cell[data-ctx]', ctxGrid).forEach((b) => b.addEventListener('click', () => showCtx(b.dataset.ctx)));
 showCtx('after insert');
 
+/* ═════════════════════════ BUG HUNT ═════════════════════════ */
+const BUGS = [
+  { t: 'The order nobody can ship', level: 'Medium', code: 'b1', fix: 'b1f', lang: 'apex', where: 'OrderTrigger.trigger, OrderTriggerHandler.cls',
+    story: 'There are 9 monitors. A customer orders 5, so 4 are left. The next day someone changes that order\'s status to Shipped, and Salesforce refuses with “Insufficient stock”. Why?',
+    hint: 'What is in <code>Quantity__c</code> on an update, and has that quantity already been taken out of stock?',
+    answer: 'The same check runs on insert <b>and</b> update. On the update it compares the full 5 units with the 4 that remain, although this order already took its 5. Any edit to a large order can be blocked, even a cancellation. The <code>Stock_Availability_Check</code> validation rule has the same flaw, so fix both.' },
+  { t: 'Two orders, one batch, too few laptops', level: 'Hard', code: 'b2', fix: 'b2f', lang: 'apex', where: 'OrderTriggerHandler.cls',
+    story: 'There are 4 laptops in stock. An import inserts two orders for 3 laptops each, in the same batch. Both save, and stock ends at 0. What went wrong, and why did nobody notice?',
+    hint: 'Each order is compared with the same starting number. Then look at what happens to a negative result.',
+    answer: 'Each order passes by itself because 3 ≤ 4, but together they need 6. Stock would be −2, and the “never negative” line quietly turns that into 0, which hides the oversell. Keep a running balance while checking the batch, so the second order is rejected.' },
+  { t: 'Cancelled, but the stock never came back', level: 'Easy', code: 'b3', fix: 'b3f', lang: 'apex', where: 'OrderTriggerHandler.cls',
+    story: 'A customer cancels an order for 2 phones. The status changes to Cancelled. The warehouse has the phones, but the system says they are gone. Where should the stock have been given back?',
+    hint: 'Read what <code>handleStatusChanges()</code> really does with a changed order.',
+    answer: 'The status change only writes a debug line, and <code>adjustStockLevels()</code> only reacts to a changed <b>quantity</b>. Nothing connects a cancellation to stock. Treating a cancelled order as holding zero units fixes this. For a complete fix, handle an order whose <code>Device__c</code> changes as well.' },
+  { t: 'The status that isn\'t allowed', level: 'Hard', code: 'b4', fix: 'b4f', lang: 'formula', where: 'Device_Stock_Status_Before_Save.flow, Stock_Status__c.field',
+    story: 'A device has a minimum of 5 and a reorder point of 10. An order takes its stock from 12 to 8, and the order should fail to save. No rule on the order explains it. What does?',
+    hint: 'Two pieces of automation set the same field. Compare the values they can write with the values the picklist accepts.',
+    answer: 'Updating the device starts a before-save Flow, which works out “Reorder Soon”. That value is missing from the <b>restricted</b> picklist, so the device update should be rejected, and the order rolls back with it. The Flow also overwrites whatever <code>calculateStockStatus()</code> chose, so the field has two owners that disagree.' },
+  { t: 'Nine to five, but whose nine to five?', level: 'Easy', code: 'b5', fix: 'b5f', lang: 'formula', where: 'Business_Hours_Only.validationRule',
+    story: 'This rule should accept orders from 9 AM to 5 PM. Find three separate problems with it.',
+    hint: 'What type does <code>HOUR()</code> need? What is <code>&gt; 17</code> at 5:30 PM? And should shipping an existing order have to wait for opening time?',
+    answer: '<b>1.</b> <code>NOW()</code> is a date/time and <code>HOUR()</code> needs a time, so it has to be wrapped in <code>TIMEVALUE()</code>. <b>2.</b> The hour is still 17 until 5:59 PM, so orders get in for an extra hour, and the hour is GMT rather than local time. <b>3.</b> It runs on updates too, so nobody can edit an order in the evening. A fixed GMT offset still shifts with daylight saving, so Apex with the <code>BusinessHours</code> object is the sturdier choice.' }
+];
+const solved = new Set(store.get('owe-bugs', []));
+let bugAt = 0;
+function renderBugList() {
+  $('#bugList').innerHTML = BUGS.map((b, i) => `<button class="bug-item ${solved.has(i) ? 'solved' : ''}" data-bugitem="${i}" aria-pressed="${i === bugAt}"><span class="mark">${solved.has(i) ? '✓' : i + 1}</span><span><b>${b.t}</b><small>${b.level}${solved.has(i) ? ' · revealed' : ''}</small></span></button>`).join('');
+}
+function showBug(i, open = false) {
+  bugAt = i;
+  const b = BUGS[i];
+  const code = (id) => `<div class="bug-code"><pre class="code" tabindex="0"><code>${highlight(codeText(id), b.lang)}</code></pre></div>`;
+  $('#bugDetail').innerHTML = `<h3 tabindex="-1">${b.t}</h3><p>${b.story}</p><p style="font-size:13.5px;color:var(--muted)">${b.where}</p>${code(b.code)}
+    <div class="callout" id="bugHint" hidden><b>Hint:</b> ${b.hint}</div>
+    ${open ? `<h4>What goes wrong</h4><p>${b.answer}</p><h4>One way to fix it</h4>${code(b.fix)}
+      <div class="bug-actions"><button class="btn sm primary" data-bugitem="${(i + 1) % BUGS.length}">Next bug</button></div>`
+    : `<div class="bug-actions"><button class="btn sm" id="bugHintBtn">Show a hint</button><button class="btn sm primary" id="bugReveal">Reveal the answer</button></div>`}`;
+  renderBugList();
+  if (open) return;
+  $('#bugHintBtn').addEventListener('click', (e) => { $('#bugHint').hidden = false; e.currentTarget.hidden = true; });
+  $('#bugReveal').addEventListener('click', () => {
+    solved.add(i); store.set('owe-bugs', [...solved]);
+    showBug(i, true);
+    $('#bugDetail h3').focus({ preventScroll: true });
+  });
+}
+document.addEventListener('click', (e) => {
+  const item = e.target.closest('[data-bugitem]');
+  if (item) {
+    const fromList = !!item.closest('#bugList');
+    const i = Number(item.dataset.bugitem);
+    showBug(i);
+    if (fromList) $(`#bugList [data-bugitem="${i}"]`).focus({ preventScroll: true });
+    else $('#bugDetail h3').focus({ preventScroll: true });
+    if (!fromList || window.innerWidth <= 900) $(fromList ? '#bugDetail' : '#bugs .bugs').scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: fromList ? 'start' : 'nearest' });
+  }
+  const link = e.target.closest('[data-bug]');
+  if (link) showBug(Number(link.dataset.bug));
+});
+showBug(0);
+
+/* ═════════════════════════ GLOSSARY ═════════════════════════ */
+const GLOSSARY = [
+  ['addError()', 'An Apex method that blocks one record from saving and shows a message, without stopping the rest of the code.'],
+  ['Apex', 'Salesforce\'s own programming language. It looks like Java and runs on Salesforce\'s servers.'],
+  ['Before-save Flow', 'Automation an admin builds without code. It can change a record just before it is saved.'],
+  ['Bulkification', 'Writing code that handles 200 records as cheaply as one, by collecting first and then querying or saving once.'],
+  ['Commit', 'The moment a transaction\'s changes become permanent and other people can see them.'],
+  ['Custom permission', 'A named on/off switch you assign to users. Rules and code can check it, for example to allow a bypass.'],
+  ['Data Loader', 'A Salesforce tool that imports records from a spreadsheet, so no form is involved.'],
+  ['DML', 'The statements that change data: insert, update, upsert, delete and undelete. Limit: 150 per transaction.'],
+  ['Governor limits', 'Caps on what each transaction may use, so one company\'s code can\'t slow down everyone else.'],
+  ['Handler class', 'The Apex class that holds a trigger\'s logic, which keeps the trigger short and the logic easy to test.'],
+  ['LWC', 'Lightning Web Component. A JavaScript component that shows a screen, form or chart inside Salesforce.'],
+  ['Platform Event', 'A message one part of the system publishes and others can listen for. Its name ends in __e.'],
+  ['refreshApex()', 'Tells an LWC to fetch fresh data for a @wire result instead of using the cached copy.'],
+  ['Rollback', 'Undoing everything in a transaction because one part failed.'],
+  ['SOQL', 'Salesforce Object Query Language, used to read records. Limit: 100 queries per synchronous transaction.'],
+  ['Transaction', 'A group of changes that all succeed or all fail together.'],
+  ['Trigger', 'Apex code that runs automatically before or after records are saved, deleted or restored.'],
+  ['Trigger.new / Trigger.oldMap', 'The new versions of the records being saved, and the old versions keyed by Id.'],
+  ['Validation rule', 'A formula that describes a mistake. When it is TRUE, the save is blocked and the user sees your message.'],
+  ['@wire', 'Connects an LWC property to an Apex method, so the screen updates when the data arrives.'],
+  ['__c / __r', '__c marks a custom object or field. __r follows a relationship to read the related record.']
+];
+const gloss = $('#gloss');
+function paintGloss() {
+  const f = $('#glossFilter').value.trim().toLowerCase();
+  const hits = GLOSSARY.filter(([a, b]) => (a + ' ' + b).toLowerCase().includes(f));
+  $('#glossList').innerHTML = hits.map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('') || '<div style="display:block;color:var(--muted)">No matching term.</div>';
+}
+$('#glossBtn').addEventListener('click', () => { $('#glossFilter').value = ''; paintGloss(); gloss.showModal(); $('#glossFilter').focus(); });
+$('#glossClose').addEventListener('click', () => gloss.close());
+$('#glossFilter').addEventListener('input', paintGloss);
+gloss.addEventListener('click', (e) => { if (e.target === gloss) gloss.close(); });
+
 /* ═════════════════════════ QUIZ ═════════════════════════ */
 const QUIZ = [
   { q: 'A validation rule\'s formula returns TRUE. What happens?', a: ['The record saves normally', 'The save is blocked and the error message is shown', 'A warning shows but the record still saves', 'The trigger is skipped'], c: 1,
@@ -1956,12 +2415,21 @@ const QUIZ = [
   { q: 'Stock is 9 and Minimum_Stock_Level__c is 6. Someone orders 3. What is Stock_Status__c?', a: ['In Stock', 'Low Stock', 'Out of Stock', 'It doesn\'t change'], c: 1,
     e: '9 − 3 = 6, and the rule is <code>stock &lt;= minimum</code> → “Low Stock”. Boundary values like this are exactly what your tests should cover.' },
   { q: 'Why should the dashboard refresh from a Platform Event rather than straight from the trigger?', a: ['Triggers can\'t call JavaScript, and events are delivered after commit, so the data is final', 'Platform Events are faster than SOQL', 'LWCs can\'t use @wire', 'It avoids writing tests'], c: 0,
-    e: 'Server code can\'t reach into a user\'s browser. Platform Events (published after commit by default) only arrive once the data is permanent, so the dashboard never shows an order that later rolled back.' }
+    e: 'Server code can\'t reach into a user\'s browser. Platform Events (published after commit by default) only arrive once the data is permanent, so the dashboard never shows an order that later rolled back.' },
+  { q: 'Stock is 9. An order for 5 saves, leaving 4. What happens when you change only its Status__c, using this repo\'s trigger?', a: ['It saves, because the quantity didn\'t change', 'It is rejected, because the trigger compares 5 with the remaining 4', 'Stock drops by another 5', 'The before trigger is skipped on updates'], c: 1,
+    e: '<code>validateStockAvailability()</code> also runs before update and checks the full quantity again. Compare with <code>Trigger.oldMap</code> and check only the extra units.' },
+  { q: 'Which change makes a cancelled order give its units back?', a: ['Restore them in after update when Status__c becomes Cancelled', 'Add a validation rule on Status__c', 'Call refreshApex() on the dashboard', 'Set Quantity__c to a negative number'], c: 0,
+    e: 'Stock lives on another object, so it belongs in an after trigger, comparing <code>Trigger.oldMap</code> with <code>Trigger.new</code>. Today the handler only logs the status change.' }
 ];
+/* Where to go to revise each question */
+const REVISE = [['Validation rules', 'validation'], ['Execution order', '#execution'], ['Validation rules', 'validation'], ['Trigger contexts', '#contexts'], ['Stock management', 'stock'],
+  ['Bulkification', '#bulk'], ['Stock management', 'stock'], ['LWC dashboard', 'lwc'], ['Bug hunt', '#bugs'], ['Bug hunt', '#bugs']];
+const shuffle = (n) => { const a = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+let orders = QUIZ.map((x) => shuffle(x.a.length));
 let qi = 0;
 let answers = new Array(QUIZ.length).fill(null);
 const qCard = $('#qCard');
-const best = () => store.get('owe-best', 0);
+const best = () => store.get('owe-best-10', 0);
 function paintScore() {
   const right = answers.filter((a, i) => a === QUIZ[i].c).length;
   $('#scoreVal').textContent = `${right}/${QUIZ.length}`;
@@ -1969,10 +2437,14 @@ function paintScore() {
   const answered = answers.filter((a) => a !== null).length;
   $('#scoreMsg').textContent = answered < QUIZ.length
     ? `${answered} of ${QUIZ.length} answered.`
-    : right === QUIZ.length ? '🏆 Perfect! You\'re ready to build Phase 4.1.'
-    : right >= 6 ? '🎯 Great work. Review the explanations you missed.'
-    : '📚 Run a few more simulator scenarios, then try again.';
-  if (answered === QUIZ.length && right > best()) store.set('owe-best', right);
+    : right === QUIZ.length ? 'Perfect. You\'re ready to build phase 4.1.'
+    : right >= 7 ? 'Great work. A little revision and you have it.'
+    : 'Run a few more simulator scenarios, then try again.';
+  if (answered === QUIZ.length && right > best()) store.set('owe-best-10', right);
+  const missed = new Map(REVISE.filter((r, i) => answers[i] !== null && answers[i] !== QUIZ[i].c));
+  const rev = $('#review');
+  rev.hidden = answered < QUIZ.length || !missed.size;
+  rev.innerHTML = '<b>Revise these</b>' + [...missed].map(([label, to]) => `<button class="link" data-goto="${to}">${label}</button>`).join('');
   $('#bestScore').textContent = best() ? `Best score: ${best()}/${QUIZ.length}` : '';
 }
 function renderQ() {
@@ -1981,27 +2453,29 @@ function renderQ() {
   qCard.innerHTML = `
     <div class="q-progress">${QUIZ.map((x, i) => `<i class="${answers[i] === null ? (i === qi ? 'done' : '') : answers[i] === QUIZ[i].c ? 'right' : 'wrong'}"></i>`).join('')}</div>
     <div class="q-num">QUESTION ${qi + 1} OF ${QUIZ.length}</div>
-    <div class="q-text">${item.q}</div>
-    <div class="q-opts">${item.a.map((opt, i) => {
+    <div class="q-text" tabindex="-1">${item.q}</div>
+    <div class="q-opts">${orders[qi].map((i, pos) => {
+      const opt = item.a[i];
       let cls = '';
       if (done) { if (i === item.c) cls = 'right'; else if (i === answers[qi]) cls = 'wrong'; }
-      return `<button class="q-opt ${cls}" data-a="${i}" ${done ? 'disabled' : ''}><span class="k">${'ABCD'[i]}</span><span>${opt}</span></button>`;
+      return `<button class="q-opt ${cls}" data-a="${i}" ${done ? 'disabled' : ''}><span class="k">${'ABCD'[pos]}</span><span>${opt}</span></button>`;
     }).join('')}</div>
     <div class="q-explain ${done ? 'show' : ''}">${done ? (answers[qi] === item.c ? '<b class="yes">✓ Correct.</b> ' : '<b class="no">✕ Not quite.</b> ') + item.e : ''}</div>
     <div class="q-foot">
-      <button class="btn sm" id="qPrev" ${qi === 0 ? 'disabled' : ''}>◂ Back</button>
+      <button class="btn sm" id="qPrev" ${qi === 0 ? 'disabled' : ''}>Back</button>
       ${qi === QUIZ.length - 1 && answers.every((a) => a !== null)
-        ? '<button class="btn sm" id="qRestart">↺ Try again</button>'
-        : `<button class="btn sm primary" id="qNext" ${!done ? 'disabled' : ''}>Next ▸</button>`}
+        ? '<button class="btn sm" id="qRestart">Try again</button>'
+        : `<button class="btn sm primary" id="qNext" ${!done ? 'disabled' : ''}>Next</button>`}
     </div>`;
-  $$('.q-opt', qCard).forEach((b) => b.addEventListener('click', () => { answers[qi] = Number(b.dataset.a); renderQ(); paintScore(); }));
-  const prev = $('#qPrev'); if (prev) prev.addEventListener('click', () => { qi -= 1; renderQ(); });
+  $$('.q-opt', qCard).forEach((b) => b.addEventListener('click', () => { answers[qi] = Number(b.dataset.a); renderQ(); paintScore(); ($('#qNext') || $('#qRestart')).focus({ preventScroll: true }); }));
+  const focusQ = () => $('.q-text', qCard).focus({ preventScroll: true });
+  const prev = $('#qPrev'); if (prev) prev.addEventListener('click', () => { qi -= 1; renderQ(); focusQ(); });
   const next = $('#qNext'); if (next) next.addEventListener('click', () => {
     const unanswered = answers.findIndex((a) => a === null);
     qi = qi < QUIZ.length - 1 ? qi + 1 : Math.max(0, unanswered);
-    renderQ();
+    renderQ(); focusQ();
   });
-  const again = $('#qRestart'); if (again) again.addEventListener('click', () => { answers = new Array(QUIZ.length).fill(null); qi = 0; renderQ(); paintScore(); });
+  const again = $('#qRestart'); if (again) again.addEventListener('click', () => { answers = new Array(QUIZ.length).fill(null); qi = 0; orders = QUIZ.map((x) => shuffle(x.a.length)); renderQ(); paintScore(); focusQ(); });
 }
 renderQ();
 paintScore();
